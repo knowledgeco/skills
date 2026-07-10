@@ -1,0 +1,994 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://knowledgeco.github.io/skills/schemas/surface-constitution.schema.json",
+  "title": "KnowledgeCo Surface Constitution",
+  "description": "A product-owned, machine-readable constitution for posture and visible product behavior. Machine proposals and operator decisions remain distinguishable.",
+  "type": "object",
+  "required": [
+    "kind",
+    "version",
+    "constitution_id",
+    "authority",
+    "identity",
+    "visual_grammar",
+    "interaction_grammar",
+    "content_grammar",
+    "state_grammar",
+    "responsive_grammar",
+    "fidelity",
+    "granularity",
+    "references",
+    "synthesis_target",
+    "distinctiveness_budget",
+    "exceptions",
+    "operator_decisions"
+  ],
+  "properties": {
+    "kind": {
+      "const": "surface-constitution",
+      "description": "Stable discriminator used by offline validators."
+    },
+    "version": {
+      "const": 1,
+      "description": "Format version, independent of product release versions."
+    },
+    "constitution_id": {
+      "$ref": "#/$defs/identifier"
+    },
+    "authority": {
+      "$ref": "#/$defs/authority"
+    },
+    "identity": {
+      "$ref": "#/$defs/identity"
+    },
+    "visual_grammar": {
+      "$ref": "#/$defs/visualGrammar"
+    },
+    "interaction_grammar": {
+      "$ref": "#/$defs/interactionGrammar"
+    },
+    "content_grammar": {
+      "$ref": "#/$defs/contentGrammar"
+    },
+    "state_grammar": {
+      "$ref": "#/$defs/stateGrammar"
+    },
+    "responsive_grammar": {
+      "$ref": "#/$defs/responsiveGrammar"
+    },
+    "fidelity": {
+      "$ref": "#/$defs/fidelity"
+    },
+    "granularity": {
+      "$ref": "#/$defs/granularity"
+    },
+    "references": {
+      "type": "array",
+      "description": "References and anti-references decomposed into transferable and non-transferable attributes.",
+      "items": {
+        "$ref": "#/$defs/reference"
+      }
+    },
+    "synthesis_target": {
+      "$ref": "#/$defs/synthesisTarget"
+    },
+    "distinctiveness_budget": {
+      "$ref": "#/$defs/distinctivenessBudget"
+    },
+    "exceptions": {
+      "type": "array",
+      "description": "Observed or intentional departures. Empty is valid; unexplained drift must not be relabeled as intentional.",
+      "items": {
+        "$ref": "#/$defs/exception"
+      }
+    },
+    "operator_decisions": {
+      "type": "array",
+      "description": "Consequential product choices. Pending records keep operator-owned fields null.",
+      "items": {
+        "$ref": "#/$defs/operatorDecision"
+      }
+    }
+  },
+  "patternProperties": {
+    "^x-[a-z0-9][a-z0-9-]*$": {
+      "description": "Explicit repository-local extension. Critical portable controls must use declared fields."
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "identifier": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:[a-z0-9-]*[a-z0-9])?$",
+      "minLength": 1,
+      "description": "Stable lowercase identifier using hyphens."
+    },
+    "nonEmptyString": {
+      "type": "string",
+      "minLength": 1
+    },
+    "stringList": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/nonEmptyString"
+      }
+    },
+    "possiblyEmptyStringList": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/nonEmptyString"
+      }
+    },
+    "confirmation": {
+      "type": "object",
+      "required": [
+        "source",
+        "evidence"
+      ],
+      "properties": {
+        "source": {
+          "const": "operator"
+        },
+        "evidence": {
+          "$ref": "#/$defs/nonEmptyString",
+          "description": "Repository-local pointer to the actual operator confirmation; never a model-authored assertion."
+        }
+      },
+      "additionalProperties": false
+    },
+    "authority": {
+      "description": "States whether the constitution is still a proposal or has actual operator confirmation.",
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "status",
+            "operator_confirmation"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "machine_proposed",
+                "pending",
+                "unknown",
+                "unset"
+              ]
+            },
+            "operator_confirmation": {
+              "type": "null"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "status",
+            "operator_confirmation"
+          ],
+          "properties": {
+            "status": {
+              "const": "operator_confirmed"
+            },
+            "operator_confirmation": {
+              "$ref": "#/$defs/confirmation"
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "identity": {
+      "type": "object",
+      "required": [
+        "posture",
+        "audience_relationship",
+        "metaphors",
+        "tensions",
+        "anti_goals",
+        "signature_traits",
+        "rejected_generic_patterns"
+      ],
+      "properties": {
+        "posture": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "audience_relationship": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "metaphors": {
+          "$ref": "#/$defs/stringList"
+        },
+        "tensions": {
+          "$ref": "#/$defs/stringList"
+        },
+        "anti_goals": {
+          "$ref": "#/$defs/stringList"
+        },
+        "signature_traits": {
+          "$ref": "#/$defs/stringList"
+        },
+        "rejected_generic_patterns": {
+          "$ref": "#/$defs/stringList"
+        }
+      },
+      "additionalProperties": false
+    },
+    "visualGrammar": {
+      "type": "object",
+      "required": [
+        "typography_hierarchy",
+        "geometry",
+        "radius_policy",
+        "color_strategy",
+        "accent_limits",
+        "depth_strategy",
+        "borders_and_shadows",
+        "icon_posture",
+        "spacing_rhythm",
+        "density",
+        "data_display_posture",
+        "prohibited_uses"
+      ],
+      "properties": {
+        "typography_hierarchy": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "geometry": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "radius_policy": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "color_strategy": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "accent_limits": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "depth_strategy": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "borders_and_shadows": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "icon_posture": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "spacing_rhythm": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "density": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "data_display_posture": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "prohibited_uses": {
+          "$ref": "#/$defs/stringList"
+        }
+      },
+      "additionalProperties": false
+    },
+    "timingRange": {
+      "type": "object",
+      "required": [
+        "interaction",
+        "range",
+        "reason"
+      ],
+      "properties": {
+        "interaction": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "range": {
+          "$ref": "#/$defs/nonEmptyString",
+          "description": "A duration range or explicit immediate behavior, not a universal timing prescription."
+        },
+        "reason": {
+          "$ref": "#/$defs/nonEmptyString"
+        }
+      },
+      "additionalProperties": false
+    },
+    "interactionGrammar": {
+      "type": "object",
+      "required": [
+        "motion_principles",
+        "causal_transitions",
+        "timing_ranges",
+        "disclosure_behavior",
+        "navigation_behavior",
+        "interruption_behavior",
+        "undo_confirmation_policy",
+        "background_processing_feedback",
+        "prohibited_motion"
+      ],
+      "properties": {
+        "motion_principles": {
+          "$ref": "#/$defs/stringList"
+        },
+        "causal_transitions": {
+          "$ref": "#/$defs/stringList"
+        },
+        "timing_ranges": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/timingRange"
+          }
+        },
+        "disclosure_behavior": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "navigation_behavior": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "interruption_behavior": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "undo_confirmation_policy": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "background_processing_feedback": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "prohibited_motion": {
+          "$ref": "#/$defs/stringList"
+        }
+      },
+      "additionalProperties": false
+    },
+    "contentGrammar": {
+      "type": "object",
+      "required": [
+        "voice_posture",
+        "warmth",
+        "technical_depth",
+        "humor",
+        "anthropomorphism",
+        "naming",
+        "labels",
+        "errors",
+        "empty_states",
+        "confirmations",
+        "onboarding",
+        "prohibited_rhetorical_habits"
+      ],
+      "properties": {
+        "voice_posture": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "warmth": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "technical_depth": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "humor": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "anthropomorphism": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "naming": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "labels": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "errors": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "empty_states": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "confirmations": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "onboarding": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "prohibited_rhetorical_habits": {
+          "$ref": "#/$defs/stringList"
+        }
+      },
+      "additionalProperties": false
+    },
+    "specifiedState": {
+      "type": "object",
+      "required": [
+        "status",
+        "behavior",
+        "identity_cue"
+      ],
+      "properties": {
+        "status": {
+          "const": "specified"
+        },
+        "behavior": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "identity_cue": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "reason": {
+          "$ref": "#/$defs/nonEmptyString"
+        }
+      },
+      "additionalProperties": false
+    },
+    "notApplicableState": {
+      "type": "object",
+      "required": [
+        "status",
+        "reason"
+      ],
+      "properties": {
+        "status": {
+          "const": "not_applicable"
+        },
+        "reason": {
+          "$ref": "#/$defs/nonEmptyString"
+        }
+      },
+      "additionalProperties": false
+    },
+    "unresolvedState": {
+      "type": "object",
+      "required": [
+        "status",
+        "reason"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "unknown",
+            "pending"
+          ]
+        },
+        "reason": {
+          "$ref": "#/$defs/nonEmptyString"
+        }
+      },
+      "additionalProperties": false
+    },
+    "stateTreatment": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/specifiedState"
+        },
+        {
+          "$ref": "#/$defs/notApplicableState"
+        },
+        {
+          "$ref": "#/$defs/unresolvedState"
+        }
+      ]
+    },
+    "stateGrammar": {
+      "type": "object",
+      "required": [
+        "empty",
+        "loading",
+        "partial",
+        "stale",
+        "offline",
+        "permission_denied",
+        "validation_failure",
+        "recoverable_error",
+        "terminal_error",
+        "success",
+        "interruption",
+        "degraded_operation"
+      ],
+      "properties": {
+        "empty": {
+          "$ref": "#/$defs/stateTreatment"
+        },
+        "loading": {
+          "$ref": "#/$defs/stateTreatment"
+        },
+        "partial": {
+          "$ref": "#/$defs/stateTreatment"
+        },
+        "stale": {
+          "$ref": "#/$defs/stateTreatment"
+        },
+        "offline": {
+          "$ref": "#/$defs/stateTreatment"
+        },
+        "permission_denied": {
+          "$ref": "#/$defs/stateTreatment"
+        },
+        "validation_failure": {
+          "$ref": "#/$defs/stateTreatment"
+        },
+        "recoverable_error": {
+          "$ref": "#/$defs/stateTreatment"
+        },
+        "terminal_error": {
+          "$ref": "#/$defs/stateTreatment"
+        },
+        "success": {
+          "$ref": "#/$defs/stateTreatment"
+        },
+        "interruption": {
+          "$ref": "#/$defs/stateTreatment"
+        },
+        "degraded_operation": {
+          "$ref": "#/$defs/stateTreatment"
+        }
+      },
+      "additionalProperties": false
+    },
+    "responsiveGrammar": {
+      "type": "object",
+      "required": [
+        "what_compresses",
+        "what_reorders",
+        "sequential_transformations",
+        "drawer_transformations",
+        "dense_information",
+        "table_transformations",
+        "persistent_elements",
+        "never_disappear"
+      ],
+      "properties": {
+        "what_compresses": {
+          "$ref": "#/$defs/stringList"
+        },
+        "what_reorders": {
+          "$ref": "#/$defs/stringList"
+        },
+        "sequential_transformations": {
+          "$ref": "#/$defs/stringList"
+        },
+        "drawer_transformations": {
+          "$ref": "#/$defs/stringList"
+        },
+        "dense_information": {
+          "$ref": "#/$defs/stringList"
+        },
+        "table_transformations": {
+          "$ref": "#/$defs/stringList"
+        },
+        "persistent_elements": {
+          "$ref": "#/$defs/stringList"
+        },
+        "never_disappear": {
+          "$ref": "#/$defs/stringList"
+        }
+      },
+      "additionalProperties": false
+    },
+    "fidelityLevel": {
+      "enum": [
+        "locked",
+        "bounded",
+        "interpretive",
+        "experimental"
+      ]
+    },
+    "fidelity": {
+      "type": "object",
+      "required": [
+        "information_architecture",
+        "primary_workflow",
+        "brand_posture",
+        "typography",
+        "layout_composition",
+        "component_geometry",
+        "microinteraction",
+        "copy",
+        "responsive_transformation",
+        "decorative_detail"
+      ],
+      "properties": {
+        "information_architecture": {
+          "$ref": "#/$defs/fidelityLevel"
+        },
+        "primary_workflow": {
+          "$ref": "#/$defs/fidelityLevel"
+        },
+        "brand_posture": {
+          "$ref": "#/$defs/fidelityLevel"
+        },
+        "typography": {
+          "$ref": "#/$defs/fidelityLevel"
+        },
+        "layout_composition": {
+          "$ref": "#/$defs/fidelityLevel"
+        },
+        "component_geometry": {
+          "$ref": "#/$defs/fidelityLevel"
+        },
+        "microinteraction": {
+          "$ref": "#/$defs/fidelityLevel"
+        },
+        "copy": {
+          "$ref": "#/$defs/fidelityLevel"
+        },
+        "responsive_transformation": {
+          "$ref": "#/$defs/fidelityLevel"
+        },
+        "decorative_detail": {
+          "$ref": "#/$defs/fidelityLevel"
+        }
+      },
+      "additionalProperties": false
+    },
+    "granularityControl": {
+      "type": "object",
+      "required": [
+        "autonomy",
+        "review_unit"
+      ],
+      "properties": {
+        "autonomy": {
+          "enum": [
+            "locked",
+            "operator_directed",
+            "bounded",
+            "adaptive",
+            "experimental"
+          ]
+        },
+        "review_unit": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "scope_note": {
+          "$ref": "#/$defs/nonEmptyString"
+        }
+      },
+      "additionalProperties": false
+    },
+    "granularity": {
+      "type": "object",
+      "required": [
+        "macro",
+        "meso",
+        "micro"
+      ],
+      "properties": {
+        "macro": {
+          "$ref": "#/$defs/granularityControl"
+        },
+        "meso": {
+          "$ref": "#/$defs/granularityControl"
+        },
+        "micro": {
+          "$ref": "#/$defs/granularityControl"
+        }
+      },
+      "additionalProperties": false
+    },
+    "reference": {
+      "type": "object",
+      "required": [
+        "id",
+        "label",
+        "role",
+        "authority",
+        "problem_addressed",
+        "attributes_to_borrow",
+        "attributes_to_reject",
+        "transferable_principles",
+        "non_transferable_structure"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "label": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "role": {
+          "enum": [
+            "reference",
+            "anti_reference"
+          ]
+        },
+        "authority": {
+          "enum": [
+            "operator_supplied",
+            "local_document",
+            "observed",
+            "machine_proposed",
+            "unknown"
+          ]
+        },
+        "problem_addressed": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "attributes_to_borrow": {
+          "$ref": "#/$defs/possiblyEmptyStringList"
+        },
+        "attributes_to_reject": {
+          "$ref": "#/$defs/possiblyEmptyStringList"
+        },
+        "transferable_principles": {
+          "$ref": "#/$defs/possiblyEmptyStringList"
+        },
+        "non_transferable_structure": {
+          "$ref": "#/$defs/stringList"
+        }
+      },
+      "additionalProperties": false
+    },
+    "synthesisTarget": {
+      "type": "object",
+      "required": [
+        "statement",
+        "combine",
+        "avoid"
+      ],
+      "properties": {
+        "statement": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "combine": {
+          "$ref": "#/$defs/stringList"
+        },
+        "avoid": {
+          "$ref": "#/$defs/stringList"
+        }
+      },
+      "additionalProperties": false
+    },
+    "identityAllocation": {
+      "type": "object",
+      "required": [
+        "area",
+        "identity_load",
+        "reason"
+      ],
+      "properties": {
+        "area": {
+          "$ref": "#/$defs/identifier"
+        },
+        "identity_load": {
+          "enum": [
+            "high",
+            "medium",
+            "conventional"
+          ]
+        },
+        "reason": {
+          "$ref": "#/$defs/nonEmptyString"
+        }
+      },
+      "additionalProperties": false
+    },
+    "distinctivenessBudget": {
+      "type": "object",
+      "required": [
+        "budget_rule",
+        "allocations"
+      ],
+      "properties": {
+        "budget_rule": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "allocations": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/identityAllocation"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "exception": {
+      "type": "object",
+      "required": [
+        "area",
+        "rule_broken",
+        "reason",
+        "classification",
+        "status",
+        "authority"
+      ],
+      "properties": {
+        "area": {
+          "$ref": "#/$defs/identifier"
+        },
+        "rule_broken": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "reason": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "classification": {
+          "enum": [
+            "drift",
+            "inconsistency",
+            "exception",
+            "signature_asymmetry"
+          ]
+        },
+        "status": {
+          "enum": [
+            "proposed",
+            "intentional",
+            "observed",
+            "unresolved",
+            "retired"
+          ]
+        },
+        "authority": {
+          "enum": [
+            "machine_proposed",
+            "operator_decided",
+            "authoritative_local_record",
+            "implementation_observed",
+            "unknown"
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "intentional"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "properties": {
+              "authority": {
+                "enum": [
+                  "operator_decided",
+                  "authoritative_local_record"
+                ]
+              },
+              "classification": {
+                "enum": [
+                  "exception",
+                  "signature_asymmetry"
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "additionalProperties": false
+    },
+    "decisionOption": {
+      "type": "object",
+      "required": [
+        "id",
+        "label",
+        "tradeoff"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "label": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "tradeoff": {
+          "$ref": "#/$defs/nonEmptyString"
+        }
+      },
+      "additionalProperties": false
+    },
+    "machineRecommendation": {
+      "type": "object",
+      "required": [
+        "source",
+        "option_id",
+        "reason",
+        "confidence"
+      ],
+      "properties": {
+        "source": {
+          "const": "machine"
+        },
+        "option_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "reason": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "confidence": {
+          "enum": [
+            "low",
+            "medium",
+            "high"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "operatorDecision": {
+      "type": "object",
+      "required": [
+        "id",
+        "question",
+        "status",
+        "options",
+        "machine_recommendation",
+        "operator_choice",
+        "decided_by"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "question": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "status": {
+          "enum": [
+            "pending",
+            "unknown",
+            "unset",
+            "decided"
+          ]
+        },
+        "options": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "$ref": "#/$defs/decisionOption"
+          }
+        },
+        "machine_recommendation": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/machineRecommendation"
+            }
+          ]
+        },
+        "operator_choice": {},
+        "decided_by": {}
+      },
+      "oneOf": [
+        {
+          "properties": {
+            "status": {
+              "enum": [
+                "pending",
+                "unknown",
+                "unset"
+              ]
+            },
+            "operator_choice": {
+              "type": "null"
+            },
+            "decided_by": {
+              "type": "null"
+            }
+          }
+        },
+        {
+          "properties": {
+            "status": {
+              "const": "decided"
+            },
+            "operator_choice": {
+              "$ref": "#/$defs/identifier"
+            },
+            "decided_by": {
+              "const": "operator"
+            }
+          }
+        }
+      ],
+      "additionalProperties": false
+    }
+  }
+}

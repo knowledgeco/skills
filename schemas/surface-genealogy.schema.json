@@ -1,0 +1,790 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://knowledgeco.github.io/skills/schemas/surface-genealogy.schema.json",
+  "title": "KnowledgeCo Surface Genealogy",
+  "description": "Residue-only lineage for identity-bearing product surfaces. Unknown history stays explicit and operator decisions retain provenance.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "version",
+    "surface",
+    "components",
+    "default_debt",
+    "exceptions",
+    "pending_operator_decisions"
+  ],
+  "properties": {
+    "kind": {
+      "const": "surface-genealogy",
+      "description": "Routes this control file to the surface genealogy schema."
+    },
+    "version": {
+      "const": 1,
+      "description": "Format version."
+    },
+    "surface": {
+      "$ref": "#/$defs/surface"
+    },
+    "components": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/component"
+      },
+      "description": "Component and pattern records that contain non-recoverable surface intent. Stable IDs must be unique; semantic validation checks this."
+    },
+    "default_debt": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/defaultDebt"
+      },
+      "description": "Defaults retained, tolerated, unresolved, or scheduled for replacement."
+    },
+    "exceptions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/exception"
+      },
+      "description": "Intentional exceptions, candidate exceptions, and unexplained drift."
+    },
+    "pending_operator_decisions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/operatorDecisionRecord"
+      },
+      "description": "Questions that remain operator-owned. Shipped examples keep their decision fields pending and null."
+    }
+  },
+  "$defs": {
+    "surface": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "constitution_ref"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "name": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "constitution_ref": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Repository-relative reference to the active surface constitution, or null when unset."
+        }
+      }
+    },
+    "component": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "status",
+        "purpose",
+        "identity_load",
+        "history",
+        "invariants",
+        "allowed_variance",
+        "rejected_options",
+        "lineage",
+        "sources"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "name": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "status": {
+          "enum": [
+            "active",
+            "superseded",
+            "retired",
+            "unknown"
+          ]
+        },
+        "purpose": {
+          "$ref": "#/$defs/purpose"
+        },
+        "identity_load": {
+          "$ref": "#/$defs/identityLoad"
+        },
+        "history": {
+          "$ref": "#/$defs/history"
+        },
+        "invariants": {
+          "$ref": "#/$defs/stringArray"
+        },
+        "allowed_variance": {
+          "$ref": "#/$defs/stringArray"
+        },
+        "rejected_options": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/rejectedOption"
+          }
+        },
+        "lineage": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/lineageEvent"
+          }
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/source"
+          }
+        }
+      }
+    },
+    "purpose": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "primary",
+        "secondary"
+      ],
+      "properties": {
+        "primary": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "secondary": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "identityLoad": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "level",
+        "basis"
+      ],
+      "properties": {
+        "level": {
+          "enum": [
+            "high",
+            "medium",
+            "conventional_utility"
+          ]
+        },
+        "basis": {
+          "$ref": "#/$defs/knowledgeNote"
+        }
+      }
+    },
+    "history": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "known_facts",
+        "unknowns"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "known",
+            "partial",
+            "unknown"
+          ]
+        },
+        "known_facts": {
+          "$ref": "#/$defs/stringArray"
+        },
+        "unknowns": {
+          "$ref": "#/$defs/stringArray"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "known"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "properties": {
+              "known_facts": {
+                "minItems": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "partial"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "properties": {
+              "known_facts": {
+                "minItems": 1
+              },
+              "unknowns": {
+                "minItems": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "unknown"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "properties": {
+              "unknowns": {
+                "minItems": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    "knowledgeNote": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "text",
+        "sources"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "documented",
+            "observed",
+            "inferred",
+            "unknown"
+          ]
+        },
+        "text": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/nonEmptyString"
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "enum": [
+                  "documented",
+                  "observed",
+                  "inferred"
+                ]
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "properties": {
+              "text": {
+                "$ref": "#/$defs/nonEmptyString"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "enum": [
+                  "documented",
+                  "observed"
+                ]
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "properties": {
+              "sources": {
+                "minItems": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    "rejectedOption": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "option",
+        "status",
+        "rationale"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "option": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "status": {
+          "enum": [
+            "rejected",
+            "superseded",
+            "withdrawn",
+            "unknown"
+          ]
+        },
+        "rationale": {
+          "$ref": "#/$defs/knowledgeNote"
+        }
+      }
+    },
+    "lineageEvent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "event",
+        "status",
+        "summary",
+        "rationale",
+        "artifact_refs"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "event": {
+          "enum": [
+            "introduced",
+            "modified",
+            "superseded",
+            "reinstated",
+            "audited",
+            "unknown"
+          ]
+        },
+        "status": {
+          "enum": [
+            "current",
+            "historical",
+            "withdrawn",
+            "unknown"
+          ]
+        },
+        "summary": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "rationale": {
+          "$ref": "#/$defs/knowledgeNote"
+        },
+        "artifact_refs": {
+          "$ref": "#/$defs/stringArray"
+        }
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "ref",
+        "supports"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "implementation",
+            "constitution",
+            "operator_record",
+            "version_history",
+            "audit",
+            "other"
+          ]
+        },
+        "ref": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "supports": {
+          "$ref": "#/$defs/nonEmptyString"
+        }
+      }
+    },
+    "defaultDebt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "component",
+        "identity_load",
+        "source",
+        "status",
+        "authority",
+        "rationale",
+        "risk",
+        "replacement_target",
+        "review_triggers"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "component": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "identity_load": {
+          "enum": [
+            "high",
+            "medium",
+            "conventional_utility"
+          ]
+        },
+        "source": {
+          "$ref": "#/$defs/defaultSource"
+        },
+        "status": {
+          "enum": [
+            "accepted",
+            "tolerated",
+            "unresolved",
+            "scheduled_for_replacement",
+            "retired",
+            "unknown"
+          ]
+        },
+        "authority": {
+          "enum": [
+            "operator_decision",
+            "repository_record",
+            "implementation_fact",
+            "machine_proposal",
+            "unknown"
+          ]
+        },
+        "rationale": {
+          "$ref": "#/$defs/knowledgeNote"
+        },
+        "risk": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "replacement_target": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "review_triggers": {
+          "$ref": "#/$defs/stringArray"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "enum": [
+                  "accepted",
+                  "tolerated",
+                  "scheduled_for_replacement"
+                ]
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "properties": {
+              "authority": {
+                "enum": [
+                  "operator_decision",
+                  "repository_record"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "scheduled_for_replacement"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "properties": {
+              "replacement_target": {
+                "$ref": "#/$defs/nonEmptyString"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "defaultSource": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "detail"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "library_default",
+            "platform_default",
+            "template_default",
+            "generated_default",
+            "legacy_default",
+            "unknown"
+          ]
+        },
+        "detail": {
+          "$ref": "#/$defs/nonEmptyString"
+        }
+      }
+    },
+    "exception": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "area",
+        "rule_broken",
+        "classification",
+        "status",
+        "identity_load",
+        "rationale",
+        "guardrails",
+        "review_triggers",
+        "sources"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "area": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "rule_broken": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "classification": {
+          "enum": [
+            "intentional_exception",
+            "signature_asymmetry",
+            "state_specific_deviation",
+            "accessibility_deviation",
+            "candidate_exception",
+            "unexplained_drift",
+            "unknown"
+          ]
+        },
+        "status": {
+          "enum": [
+            "active",
+            "superseded",
+            "withdrawn",
+            "unresolved"
+          ]
+        },
+        "identity_load": {
+          "enum": [
+            "high",
+            "medium",
+            "conventional_utility"
+          ]
+        },
+        "rationale": {
+          "$ref": "#/$defs/knowledgeNote"
+        },
+        "guardrails": {
+          "$ref": "#/$defs/stringArray"
+        },
+        "review_triggers": {
+          "$ref": "#/$defs/stringArray"
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/source"
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "classification": {
+                "enum": [
+                  "intentional_exception",
+                  "signature_asymmetry",
+                  "state_specific_deviation",
+                  "accessibility_deviation"
+                ]
+              }
+            },
+            "required": [
+              "classification"
+            ]
+          },
+          "then": {
+            "properties": {
+              "rationale": {
+                "properties": {
+                  "status": {
+                    "const": "documented"
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "operatorDecisionRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "question",
+        "machine_proposal",
+        "operator_decision"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "question": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "machine_proposal": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "operator_decision": {
+          "$ref": "#/$defs/operatorDecision"
+        }
+      }
+    },
+    "operatorDecision": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status",
+            "value",
+            "rationale",
+            "recorded_by"
+          ],
+          "properties": {
+            "status": {
+              "const": "pending"
+            },
+            "value": {
+              "type": "null"
+            },
+            "rationale": {
+              "type": "null"
+            },
+            "recorded_by": {
+              "type": "null"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status",
+            "value",
+            "rationale",
+            "recorded_by"
+          ],
+          "properties": {
+            "status": {
+              "const": "decided"
+            },
+            "value": {
+              "$ref": "#/$defs/nonEmptyString"
+            },
+            "rationale": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "recorded_by": {
+              "const": "operator"
+            }
+          }
+        }
+      ]
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[a-z0-9][a-z0-9._-]*$"
+    },
+    "nonEmptyString": {
+      "type": "string",
+      "minLength": 1
+    },
+    "stringArray": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/nonEmptyString"
+      },
+      "uniqueItems": true
+    }
+  }
+}

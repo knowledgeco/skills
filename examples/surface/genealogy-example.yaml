@@ -1,0 +1,195 @@
+kind: surface-genealogy
+version: 1
+
+surface:
+  id: signal-archive-workspace
+  name: Signal Archive workspace
+  constitution_ref: docs/SURFACE.md
+
+components:
+  - id: result-row
+    name: result_row
+    status: active
+    purpose:
+      primary: Support rapid comparison across long signal result sets.
+      secondary: Expose status and provenance without opening detail.
+    identity_load:
+      level: high
+      basis:
+        status: documented
+        text: The compact left-edge status rhythm is declared as a signature trait of the archive workspace.
+        sources:
+          - docs/SURFACE.md#result-list
+    history:
+      status: partial
+      known_facts:
+        - The compact row existed before adoption of the current component library.
+        - A card experiment was removed after representative comparison review.
+      unknowns:
+        - The original spacing study and its measurements are not present in the repository.
+    invariants:
+      - Status remains on the left edge.
+      - Metadata remains one visual level below the title.
+      - Row height remains compact at the default density.
+      - Selection does not change layout geometry.
+    allowed_variance:
+      - Secondary metadata may wrap on narrow screens.
+      - Row actions may collapse into a labeled contextual menu.
+    rejected_options:
+      - id: result-card-grid
+        option: Replace result rows with a responsive card grid.
+        status: rejected
+        rationale:
+          status: documented
+          text: The card grid reduced scan continuity and made the archive resemble a marketplace rather than a comparison instrument.
+          sources:
+            - decisions/result-layout.md
+    lineage:
+      - id: compact-row-reinstated
+        event: reinstated
+        status: historical
+        summary: Restored compact fixed geometry after the card experiment.
+        rationale:
+          status: documented
+          text: The representative archive task recovered faster comparison and more stable status recognition.
+          sources:
+            - decisions/result-layout.md
+        artifact_refs:
+          - src/results/result-row
+    sources:
+      - kind: implementation
+        ref: src/results/result-row
+        supports: Current row geometry, hierarchy, and selection behavior
+      - kind: constitution
+        ref: docs/SURFACE.md#result-list
+        supports: Declared identity load and signature status placement
+
+  - id: waveform-selection-handle
+    name: waveform_selection_handle
+    status: active
+    purpose:
+      primary: Mark and adjust the active signal interval.
+      secondary: Preserve interval visibility over dense waveform data.
+    identity_load:
+      level: medium
+      basis:
+        status: inferred
+        text: The handle is repeated in the primary workflow, but no artifact declares it a signature component.
+        sources:
+          - src/waveform/selection-handle
+    history:
+      status: unknown
+      known_facts: []
+      unknowns:
+        - No record explains the handle's asymmetric cap geometry.
+    invariants:
+      - The active interval remains perceivable without relying on accent color alone.
+      - Keyboard adjustment does not require pointer precision.
+    allowed_variance:
+      - Hit area may expand without changing the visible cap geometry.
+    rejected_options: []
+    lineage:
+      - id: handle-history-audited
+        event: audited
+        status: current
+        summary: Current behavior and geometry were inventoried; original intent was not recovered.
+        rationale:
+          status: unknown
+          text: null
+          sources: []
+        artifact_refs:
+          - src/waveform/selection-handle
+    sources:
+      - kind: implementation
+        ref: src/waveform/selection-handle
+        supports: Observable geometry and keyboard behavior only
+
+default_debt:
+  - id: date-picker-library-default
+    component: date_picker
+    identity_load: conventional_utility
+    source:
+      kind: library_default
+      detail: Calendar navigation, geometry, and date parsing behavior
+    status: accepted
+    authority: repository_record
+    rationale:
+      status: documented
+      text: Date selection is a utility interaction; custom differentiation adds no archive value.
+      sources:
+        - docs/SURFACE.md#utility-controls
+    risk: null
+    replacement_target: null
+    review_triggers:
+      - The library default no longer meets the product's accessibility target.
+      - Date selection becomes part of a high-identity comparison workflow.
+
+  - id: primary-navigation-library-residue
+    component: primary_navigation
+    identity_load: high
+    source:
+      kind: library_default
+      detail: Composite sidebar structure, spacing, and selected-item treatment
+    status: unresolved
+    authority: unknown
+    rationale:
+      status: observed
+      text: The composite sidebar remains visually attributable to the source library.
+      sources:
+        - audits/navigation-residue.md
+    risk: The library may carry more identity than the archive workspace.
+    replacement_target: null
+    review_triggers:
+      - The primary navigation is redesigned.
+      - The current component library is replaced.
+
+exceptions:
+  - id: live-workspace-edge-to-edge
+    area: live_workspace
+    rule_broken: standard_page_padding
+    classification: signature_asymmetry
+    status: active
+    identity_load: high
+    rationale:
+      status: documented
+      text: The live workspace must read as an instrument surface rather than a padded document.
+      sources:
+        - docs/SURFACE.md#workspace-exceptions
+    guardrails:
+      - Keep interactive controls inside the safe-area inset on narrow screens.
+      - Retain readable padding in document-oriented detail views.
+    review_triggers:
+      - Workspace navigation or safe-area behavior changes.
+    sources:
+      - kind: implementation
+        ref: src/workspace/layout
+        supports: Current edge-to-edge workspace geometry
+
+  - id: selection-handle-asymmetry
+    area: waveform_selection_handle
+    rule_broken: mirrored_control_geometry
+    classification: unexplained_drift
+    status: unresolved
+    identity_load: medium
+    rationale:
+      status: unknown
+      text: null
+      sources: []
+    guardrails:
+      - Do not normalize the cap until pointer and keyboard affordances are compared.
+    review_triggers:
+      - The waveform selection interaction is refactored.
+    sources:
+      - kind: implementation
+        ref: src/waveform/selection-handle
+        supports: The asymmetric geometry exists; its intent is unknown
+
+pending_operator_decisions:
+  - id: primary-navigation-disposition
+    question: Should primary navigation become a product-specific high-identity component or remain a documented library default?
+    machine_proposal: Compare one product-specific specimen against the retained default before choosing a disposition.
+    operator_decision:
+      status: pending
+      value: null
+      rationale: null
+      recorded_by: null

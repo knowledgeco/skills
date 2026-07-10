@@ -1,0 +1,26 @@
+kind: delegated-child-contract
+version: 1
+authority:
+  origin: parent
+  status: active
+objective: "Implement offline replay within inherited product constraints."
+parent_envelope:
+  ref: parent-production.control
+  context: {}
+inherited_nonnegotiables:
+  product_behavior: exact
+  data_loss: prohibited
+  public_api: exact
+tightened_constraints:
+  product_behavior: bounded
+local_freedom:
+  internal_data_structure: adaptive
+work_limit:
+  files: "src/offline/**"
+  completion_unit: one_acceptance_criterion
+required_return:
+  - changed_artifacts
+  - verification_evidence
+  - deviations
+  - unresolved_assumptions
+  - confidence

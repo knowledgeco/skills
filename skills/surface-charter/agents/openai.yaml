@@ -1,0 +1,4 @@
+interface:
+  display_name: "Surface Charter"
+  short_description: "Define a durable product surface constitution"
+  default_prompt: "Use $surface-charter to establish or update this product's surface constitution without inventing operator taste decisions."

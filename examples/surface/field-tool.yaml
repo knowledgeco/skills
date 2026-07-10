@@ -1,0 +1,256 @@
+kind: surface-constitution
+version: 1
+constitution_id: remote-inspection-field-tool
+
+authority:
+  status: machine_proposed
+  operator_confirmation: null
+
+identity:
+  posture: "A rugged field notebook for accountable inspections, not a miniature office dashboard"
+  audience_relationship: "Support crews working with gloves, glare, interruptions, and unreliable connectivity without questioning their field judgment"
+  metaphors:
+    - "route card"
+    - "weatherproof inspection notebook"
+  tensions:
+    - "fast but not casual about safety"
+    - "blunt but not alarming"
+    - "offline-first without hiding synchronization risk"
+  anti_goals:
+    - "desktop forms squeezed onto a phone"
+    - "map as decorative background"
+  signature_traits:
+    - "persistent route, hazard, and sync rail"
+    - "one-handed capture sequence with explicit durable checkpoints"
+    - "records show local, queued, and confirmed states as different conditions"
+  rejected_generic_patterns:
+    - "low-contrast glass panels"
+    - "hover-dependent controls"
+    - "silent optimistic synchronization"
+
+visual_grammar:
+  typography_hierarchy: "Large condensed task headings, highly legible body text, and tabular identifiers readable in glare"
+  geometry: "Stacked task bands and full-width action zones align to thumb reach and gloved use"
+  radius_policy: "Small robust radii communicate touch targets without softening safety boundaries"
+  color_strategy: "High-contrast neutral field with hazard and sync colors always paired with shape and text"
+  accent_limits: "Accent identifies current route step; hazard colors are reserved for actual severity"
+  depth_strategy: "Avoid depth as hierarchy; use solid separation that survives glare and low-quality displays"
+  borders_and_shadows: "Thick dividers separate action zones; shadows are not relied upon"
+  icon_posture: "Bold filled symbols with adjacent labels and distinct silhouettes"
+  spacing_rhythm: "Generous touch spacing inside a compact vertical task sequence"
+  density: "Low simultaneous density during capture; higher density in post-route review"
+  data_display_posture: "Show essential values, acceptable ranges, capture time, and sensor source together"
+  prohibited_uses:
+    - "subtle gray disabled controls"
+    - "swipe-only destructive actions"
+    - "maps without an equivalent route list"
+
+interaction_grammar:
+  motion_principles:
+    - "Feedback must be immediate and readable while walking or wearing gloves"
+    - "Reduced-motion behavior is the default for routine field actions"
+  causal_transitions:
+    - "Completing a step advances within the same route card and leaves a durable checkpoint"
+    - "Opening a map location retains the corresponding route-list item"
+  timing_ranges:
+    - interaction: "capture acknowledgment"
+      range: "immediate to 80ms"
+      reason: "Crews need to know a tap registered in adverse conditions"
+    - interaction: "route-step transition"
+      range: "80ms to 160ms"
+      reason: "Brief continuity without delaying repeated capture"
+  disclosure_behavior: "Show the next required action first; reveal standards, history, and diagnostics in separate full-width layers"
+  navigation_behavior: "Route progress is persistent; back navigation never discards a local record"
+  interruption_behavior: "Calls, lock, and connectivity changes preserve the exact step and unsent capture"
+  undo_confirmation_policy: "Allow correction of local entries; require explicit safety acknowledgment before closing a flagged inspection"
+  background_processing_feedback: "Show queued item count, oldest queued age, and last confirmed sync in the persistent rail"
+  prohibited_motion:
+    - "parallax maps"
+    - "long easing between repeated capture steps"
+    - "animation as the only completion signal"
+
+content_grammar:
+  voice_posture: "Direct, calm, and action-led"
+  warmth: "Respectful and practical; never patronizing"
+  technical_depth: "Use field terminology and expose standards or units at the point of capture"
+  humor: "None in field, hazard, offline, or error contexts"
+  anthropomorphism: "The tool states what it stored, queued, or could not verify"
+  naming: "Use site, route, checkpoint, observation, hazard, and sync consistently"
+  labels: "Lead with verbs and include the object: Record reading, Flag hazard, Save offline"
+  errors: "Say what was stored locally, what failed, and the safest next action"
+  empty_states: "Distinguish no assigned route, route already complete, and assignments unavailable offline"
+  confirmations: "Name site, record count, hazard status, and whether data is only local"
+  onboarding: "Use a short practice checkpoint that works without connectivity"
+  prohibited_rhetorical_habits:
+    - "You're all set when synchronization is pending"
+    - "Oops"
+    - "Just try again"
+
+state_grammar:
+  empty:
+    status: specified
+    behavior: "State whether no route is assigned, all checkpoints are complete, or assignments cannot be refreshed"
+    identity_cue: "Route and sync rails remain visible with the exact empty cause"
+  loading:
+    status: specified
+    behavior: "Show the cached route immediately and identify which remote details are still refreshing"
+    identity_cue: "Useful local work takes priority over a blocking spinner"
+  partial:
+    status: specified
+    behavior: "Make available checkpoints actionable and mark missing standards, maps, or history per item"
+    identity_cue: "Each route card carries its own evidence completeness"
+  stale:
+    status: specified
+    behavior: "Show assignment age and last confirmation before work begins; allow safe capture where policy permits"
+    identity_cue: "Freshness is part of the route header"
+  offline:
+    status: specified
+    behavior: "Keep route, capture, photos, and local correction active; queue outbound records durably"
+    identity_cue: "A persistent offline rail shows queued count and oldest age"
+  permission_denied:
+    status: specified
+    behavior: "Identify the blocked site or action, keep permitted route data, and provide the supervisor route"
+    identity_cue: "The boundary appears on the affected route card, not as a global dead end"
+  validation_failure:
+    status: specified
+    behavior: "Keep measurements and notes, mark exact fields, and show accepted units or ranges"
+    identity_cue: "Correction stays inside the current checkpoint sequence"
+  recoverable_error:
+    status: specified
+    behavior: "Save the record locally, explain what was not completed, and offer retry without recapture"
+    identity_cue: "Data safety is stated before network diagnosis"
+  terminal_error:
+    status: specified
+    behavior: "Freeze unsafe actions, preserve exportable local records, and name the escalation contact role"
+    identity_cue: "The tool separates protected evidence from unavailable operations"
+  success:
+    status: specified
+    behavior: "Mark the checkpoint locally saved or remotely confirmed as distinct outcomes"
+    identity_cue: "Completion language always includes durability state"
+  interruption:
+    status: specified
+    behavior: "Resume at the exact field and retain media, measurement, and hazard selections"
+    identity_cue: "The route card acts as a durable checkpoint"
+  degraded_operation:
+    status: specified
+    behavior: "Name unavailable map, sensor, or sync capability while preserving manual capture and route context"
+    identity_cue: "Capabilities are marked individually; the whole tool never merely dims"
+
+responsive_grammar:
+  what_compresses:
+    - "Secondary standard text collapses behind a labeled detail control before touch targets shrink"
+  what_reorders:
+    - "Hazard status and next action move above historical context on smaller devices"
+  sequential_transformations:
+    - "Tablet split map and route become route step then optional full-screen map with a visible return target"
+  drawer_transformations:
+    - "Route filters and completed checkpoints move into a bottom sheet with large controls"
+  dense_information:
+    - "Review tables become one checkpoint card at a time with persistent anomaly markers"
+  table_transformations:
+    - "Columns become labeled measurement rows; units and accepted ranges stay adjacent"
+  persistent_elements:
+    - "Site, route progress, hazard status, offline state, and queued count"
+  never_disappear:
+    - "Safety action, unsent-record warning, measurement units, and local-save confirmation"
+
+fidelity:
+  information_architecture: locked
+  primary_workflow: locked
+  brand_posture: bounded
+  typography: bounded
+  layout_composition: interpretive
+  component_geometry: bounded
+  microinteraction: locked
+  copy: locked
+  responsive_transformation: locked
+  decorative_detail: experimental
+
+granularity:
+  macro:
+    autonomy: locked
+    review_unit: "one complete route from assignment through confirmed synchronization"
+  meso:
+    autonomy: bounded
+    review_unit: "one capture family across online, offline, interruption, and correction states"
+  micro:
+    autonomy: adaptive
+    review_unit: "one gloved-use interaction with contrast, focus, and tap evidence"
+
+references:
+  - id: weatherproof-route-cards
+    label: "Locally documented weatherproof route cards"
+    role: reference
+    authority: local_document
+    problem_addressed: "Keep sequence and checkpoint status legible under interruption"
+    attributes_to_borrow:
+      - "one accountable checkpoint per band"
+      - "persistent route position"
+    attributes_to_reject:
+      - "paper-only correction marks"
+      - "assumption that all standards fit on one sheet"
+    transferable_principles:
+      - "A field sequence is safer when current position and unfinished work remain visible"
+    non_transferable_structure:
+      - "A specific organization's route taxonomy and paper filing process"
+  - id: desktop-admin-form
+    label: "Desktop administration form compressed to mobile"
+    role: anti_reference
+    authority: machine_proposed
+    problem_addressed: "Suppress tiny inputs and office-first information hierarchy"
+    attributes_to_borrow: []
+    attributes_to_reject:
+      - "two-column field grids on narrow screens"
+      - "save action detached from the current checkpoint"
+    transferable_principles: []
+    non_transferable_structure:
+      - "Desktop batch-entry workflow"
+
+synthesis_target:
+  statement: "An interruption-safe route notebook whose offline truth and safety boundaries remain legible outdoors"
+  combine:
+    - "durable route-card sequence"
+    - "explicit local and confirmed data states"
+  avoid:
+    - "paper facsimile controls"
+    - "desktop dashboard hierarchy"
+
+distinctiveness_budget:
+  budget_rule: "Concentrate identity in route progress, safety acknowledgment, and offline durability"
+  allocations:
+    - area: route-and-sync-rail
+      identity_load: high
+      reason: "It carries the field tool's learned sequence and trust model"
+    - area: capture-controls
+      identity_load: medium
+      reason: "Their posture must survive gloves while familiar input mechanics remain useful"
+    - area: numeric-keypad
+      identity_load: conventional
+      reason: "Platform familiarity improves fast accurate entry"
+
+exceptions:
+  - area: safety-stop
+    rule_broken: "single-primary-action-per-step"
+    reason: "An always-visible stop action must coexist with the current capture action"
+    classification: exception
+    status: proposed
+    authority: machine_proposed
+
+operator_decisions:
+  - id: hazard-close-confirmation
+    question: "Should closing a flagged inspection require a press-and-hold action or a separate review step?"
+    status: pending
+    options:
+      - id: press-and-hold
+        label: "Press and hold"
+        tradeoff: "Works in one screen but can be difficult with gloves or motor limitations"
+      - id: separate-review
+        label: "Separate review step"
+        tradeoff: "Makes scope and evidence clearer but adds route time"
+    machine_recommendation:
+      source: machine
+      option_id: separate-review
+      reason: "The safety consequence benefits from explicit scope and accessible alternatives."
+      confidence: high
+    operator_choice: null
+    decided_by: null

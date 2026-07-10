@@ -1,0 +1,60 @@
+kind: execution-envelope
+version: 1
+profile: production
+authority:
+  origin: repository
+  status: active
+x-purpose: Add authenticated instrument-session export without altering the public API or stored schema.
+
+autonomy:
+  execution: high
+  commits: allowed
+  publication: prohibited
+  stop_at: escalation
+
+fidelity:
+  product_behavior: exact
+  public_api: exact
+  data_schema: approval_required
+  architecture: preserve_unless_blocked
+  implementation: adaptive
+  visual_design: bounded_interpretation
+  operator_language: preserve
+  compatibility: exact
+  performance: bounded
+  process: preserve
+  product_workflow: exact
+
+granularity:
+  planning: feature_to_acceptance_criterion
+  execution_batch: one_acceptance_criterion
+  diff_scope: component
+  commit_unit: independently_reversible
+  checkpoint: milestone
+  verification_resolution: per_batch
+  operator_update: material_change_only
+  subagent_task: one_acceptance_criterion
+
+deviation:
+  adjacent_refactors: local_only
+  new_dependencies: approval_required
+  scope_expansion: prohibited
+  requirement_reinterpretation: prohibited
+  destructive_changes: approval_required
+  data_loss: prohibited
+
+evidence:
+  normal_change: executed
+  bug_fix: failing_test_then_passing_test
+  architecture_change: independent_review
+  security_change: independent_review
+  migration: forward_and_rollback_rehearsal
+  release: cross_instrument_preflight
+
+escalate_on:
+  - acceptance_criterion_failure
+  - destructive_migration
+  - fidelity_conflict
+  - irreversible_external_action
+  - public_api_change
+  - security_boundary_change

@@ -1,0 +1,290 @@
+kind: surface-constitution
+version: 1
+constitution_id: community-evidence-atlas
+
+authority:
+  status: machine_proposed
+  operator_confirmation: null
+
+identity:
+  posture: "A public evidence atlas for tracing relationships, not a moodboard or card catalog"
+  audience_relationship: "Invite curious investigation while making provenance, uncertainty, and missing records visible"
+  metaphors:
+    - "atlas"
+    - "evidence table"
+  tensions:
+    - "exploratory but accountable"
+    - "spatial but not disorienting"
+    - "public-facing without flattening specialist evidence"
+  anti_goals:
+    - "infinite inspiration canvas"
+    - "museum brochure recreated on screen"
+  signature_traits:
+    - "every spatial relationship can unfold into a linear evidence trail"
+    - "provenance is adjacent to claims and media"
+    - "uncertain and absent links have visible forms"
+  rejected_generic_patterns:
+    - "masonry cards as the primary archive structure"
+    - "map pins with identical visual weight"
+    - "algorithmic recommendations presented as curatorial fact"
+
+visual_grammar:
+  typography_hierarchy: "Humanist reading text for narratives, compact sans-serif for evidence labels, and tabular identifiers for records"
+  geometry: "Spatial clusters connect to a fixed evidence ledger; relationships use explicit lines and bounded regions"
+  radius_policy: "Record media may follow source aspect; evidence and navigation geometry stays crisp"
+  color_strategy: "Muted geographic field with separate accessible encodings for source type, certainty, and current trail"
+  accent_limits: "One trail accent identifies the active investigation; source-type color never implies confidence"
+  depth_strategy: "Depth distinguishes overview from a temporarily inspected record, not importance"
+  borders_and_shadows: "Relationship boundaries use rules; inspected media may lift slightly above the atlas"
+  icon_posture: "Source-type symbols are paired with words until learned; uncertainty uses distinct line forms"
+  spacing_rhythm: "Open spatial intervals around clusters and compact rhythm inside the evidence ledger"
+  density: "Variable spatial density with explicit cluster summaries; linear evidence remains consistently scannable"
+  data_display_posture: "Show source count, date range, and confidence without collapsing interpretation into a score"
+  prohibited_uses:
+    - "color as the only certainty encoding"
+    - "decorative connection lines with no evidentiary meaning"
+    - "cropped media that hides document context by default"
+
+interaction_grammar:
+  motion_principles:
+    - "Spatial motion must preserve origin, destination, and the current evidence trail"
+    - "Reduced-motion mode replaces travel with explicit focus and breadcrumb updates"
+  causal_transitions:
+    - "Selecting a relationship highlights both records and appends their provenance to the ledger"
+    - "Opening a cluster expands around its anchor without moving unrelated geography"
+  timing_ranges:
+    - interaction: "record selection"
+      range: "immediate to 120ms"
+      reason: "Evidence focus must feel direct"
+    - interaction: "bounded cluster expansion"
+      range: "180ms to 320ms"
+      reason: "Spatial continuity explains where records came from"
+  disclosure_behavior: "Move from cluster summary to relationship to source record while retaining the investigation trail"
+  navigation_behavior: "Support spatial exploration and a complete keyboard-accessible linear trail as equal routes"
+  interruption_behavior: "New indexing results never recenter the atlas; they appear as a reviewable update set"
+  undo_confirmation_policy: "Trail edits and filters are reversible; clearing a long investigation asks whether to preserve it"
+  background_processing_feedback: "Indexing and media retrieval report scope, source, and partial availability in the ledger"
+  prohibited_motion:
+    - "free-floating nodes that never settle"
+    - "automatic fly-to on background updates"
+    - "ambient zoom or parallax"
+
+content_grammar:
+  voice_posture: "Curious, exact, and explicit about evidence limits"
+  warmth: "Inviting through clear questions and routes, not sentimentality"
+  technical_depth: "Keep archival terms where needed and define them beside the first use"
+  humor: "None in provenance, missing-record, or contested-claim contexts"
+  anthropomorphism: "The system indexes and suggests links; it does not claim to know historical intent"
+  naming: "Use record, source, relationship, trail, collection, and claim consistently"
+  labels: "Prefer inspect, trace, compare, and cite over browse more"
+  errors: "Name the unavailable source, what metadata remains, and how the trail is preserved"
+  empty_states: "Distinguish no matching records, an unindexed collection, and a relationship with missing evidence"
+  confirmations: "Name the trail, record count, and whether annotations or only navigation history are affected"
+  onboarding: "Teach one relationship from map position through source record and citation"
+  prohibited_rhetorical_habits:
+    - "You might also like"
+    - "hidden story revealed"
+    - "definitive proof when evidence is partial"
+
+state_grammar:
+  empty:
+    status: specified
+    behavior: "Keep search scope and atlas boundary visible while naming whether no records or no indexed sources exist"
+    identity_cue: "An empty investigation still shows its geographic and evidentiary frame"
+  loading:
+    status: specified
+    behavior: "Restore the prior atlas and trail first, then add retrieved media without recentering"
+    identity_cue: "The evidence ledger reports retrieval by source"
+  partial:
+    status: specified
+    behavior: "Render known relationships and use explicit broken or uncertain links for unavailable records"
+    identity_cue: "Incomplete evidence changes line form, not just a generic warning"
+  stale:
+    status: specified
+    behavior: "Show the index date and pending update set while preserving the current trail"
+    identity_cue: "Temporal provenance sits beside collection provenance"
+  offline:
+    status: specified
+    behavior: "Keep cached records and saved trails available; mark media and sources that require retrieval"
+    identity_cue: "Offline boundaries appear per source and in the trail header"
+  permission_denied:
+    status: specified
+    behavior: "Show public metadata, identify restricted records, and explain the documented access route"
+    identity_cue: "Restriction occupies the missing record's actual place in the relationship"
+  validation_failure:
+    status: specified
+    behavior: "Retain search and filter values, identify invalid date or geography constraints, and show accepted forms"
+    identity_cue: "Corrections remain attached to the atlas query"
+  recoverable_error:
+    status: specified
+    behavior: "Preserve the investigation trail, expose retry by source, and retain already confirmed evidence"
+    identity_cue: "Failure is bounded to the affected source or relationship"
+  terminal_error:
+    status: specified
+    behavior: "Provide an export of the saved trail and provenance gathered before the failed index operation"
+    identity_cue: "The evidence trail remains the durable artifact"
+  success:
+    status: specified
+    behavior: "Mark saved trails or completed source retrieval in the ledger without interrupting exploration"
+    identity_cue: "Completion is a provenance event"
+  interruption:
+    status: specified
+    behavior: "Restore selected records, spatial focus, and ledger position after lock or navigation away"
+    identity_cue: "The trail is the resumable spine"
+  degraded_operation:
+    status: specified
+    behavior: "Keep linear evidence and cached records available if spatial layout, media, or one index is unavailable"
+    identity_cue: "Each capability declares its evidence boundary separately"
+
+responsive_grammar:
+  what_compresses:
+    - "Cluster labels shorten before record titles or provenance labels do"
+  what_reorders:
+    - "The evidence trail precedes supporting media on narrow screens"
+  sequential_transformations:
+    - "Atlas and ledger become selected cluster then relationship trail then source record"
+  drawer_transformations:
+    - "Layer controls and inactive filters move into a drawer while active scope remains visible"
+  dense_information:
+    - "Clusters become counted summaries; expansion is deliberate rather than automatic"
+  table_transformations:
+    - "Evidence columns become labeled source records ordered by relationship, not horizontal scrolling"
+  persistent_elements:
+    - "Current trail, source provenance, certainty encoding, and return-to-atlas control"
+  never_disappear:
+    - "Missing-evidence mark, restriction status, citation route, and linear navigation alternative"
+
+fidelity:
+  information_architecture: bounded
+  primary_workflow: bounded
+  brand_posture: locked
+  typography: interpretive
+  layout_composition: experimental
+  component_geometry: interpretive
+  microinteraction: bounded
+  copy: locked
+  responsive_transformation: locked
+  decorative_detail: experimental
+
+granularity:
+  macro:
+    autonomy: operator_directed
+    review_unit: "one atlas-to-evidence-trail direction"
+    scope_note: "The primary spatial versus linear relationship remains an operator choice"
+  meso:
+    autonomy: bounded
+    review_unit: "one relationship family across complete, uncertain, missing, and restricted evidence"
+  micro:
+    autonomy: experimental
+    review_unit: "one link or focus behavior with keyboard and reduced-motion evidence"
+
+references:
+  - id: annotated-regional-atlas
+    label: "Machine-proposed annotated regional atlas reference"
+    role: reference
+    authority: machine_proposed
+    problem_addressed: "Show place, scale, and related observations without a flat result list"
+    attributes_to_borrow:
+      - "stable geographic frame"
+      - "layer legend adjacent to the viewed area"
+    attributes_to_reject:
+      - "cartographic ornament without evidence meaning"
+      - "assumption that geography is the only relationship"
+    transferable_principles:
+      - "A stable frame helps readers understand how one observation relates to a larger area"
+    non_transferable_structure:
+      - "The source atlas's region hierarchy, symbols, and editorial claims"
+  - id: archival-finding-aid
+    label: "Machine-proposed archival finding-aid reference"
+    role: reference
+    authority: machine_proposed
+    problem_addressed: "Preserve collection hierarchy and provenance while inspecting individual records"
+    attributes_to_borrow:
+      - "collection-to-record breadcrumb"
+      - "explicit scope and date range"
+    attributes_to_reject:
+      - "specialist abbreviations without contextual definitions"
+      - "desktop-only nested tree navigation"
+    transferable_principles:
+      - "A record is interpretable only when its collection context remains recoverable"
+    non_transferable_structure:
+      - "Institution-specific arrangement, accession practice, and terminology"
+  - id: transit-network-diagram
+    label: "Machine-proposed transit network diagram reference"
+    role: reference
+    authority: machine_proposed
+    problem_addressed: "Make multi-step relationships traceable through a complex set"
+    attributes_to_borrow:
+      - "distinct path continuity"
+      - "transfer points that remain visible at reduced scale"
+    attributes_to_reject:
+      - "equal certainty implied by every connection"
+      - "route geometry that overrides actual geography"
+    transferable_principles:
+      - "A continuous path lowers the cost of following a multi-step relationship"
+    non_transferable_structure:
+      - "Transport routes, station hierarchy, and service semantics"
+  - id: masonry-discovery-grid
+    label: "Machine-proposed masonry discovery grid anti-reference"
+    role: anti_reference
+    authority: machine_proposed
+    problem_addressed: "Suppress visual browsing that detaches records from evidence relationships"
+    attributes_to_borrow: []
+    attributes_to_reject:
+      - "image prominence determined by aspect ratio"
+      - "endless unrelated recommendations"
+      - "metadata hidden until card open"
+    transferable_principles: []
+    non_transferable_structure:
+      - "Engagement-ranked card feed and its discovery model"
+
+synthesis_target:
+  statement: "A product-owned evidence atlas that joins spatial orientation, archival provenance, and traceable relationship paths"
+  combine:
+    - "stable spatial frame without geography-only assumptions"
+    - "collection context that remains beside individual records"
+    - "continuous paths whose certainty is explicitly encoded"
+  avoid:
+    - "copying any source taxonomy, symbol set, silhouette, or navigation model whole"
+    - "collage-like mixture of map, archive tree, and network diagram"
+    - "masonry discovery detached from provenance"
+
+distinctiveness_budget:
+  budget_rule: "Concentrate expression in the atlas-to-evidence relationship and uncertainty forms"
+  allocations:
+    - area: atlas-and-evidence-trail
+      identity_load: high
+      reason: "The reversible spatial and linear relationship is the product's defining behavior"
+    - area: source-record-view
+      identity_load: medium
+      reason: "Provenance treatment matters while media controls may stay familiar"
+    - area: date-range-input
+      identity_load: conventional
+      reason: "A predictable accessible control supports investigation better than a novel picker"
+
+exceptions:
+  - area: atlas-overview
+    rule_broken: "standard content reading measure"
+    reason: "Spatial relationships need the available field before resolving into the linear evidence trail"
+    classification: exception
+    status: proposed
+    authority: machine_proposed
+
+operator_decisions:
+  - id: narrow-primary-mode
+    question: "On narrow screens, should investigations begin with the linear evidence trail or a simplified spatial overview?"
+    status: pending
+    options:
+      - id: evidence-trail-first
+        label: "Evidence trail first"
+        tradeoff: "Stronger accessibility and provenance context; weaker immediate geographic orientation"
+      - id: spatial-overview-first
+        label: "Spatial overview first"
+        tradeoff: "Preserves atlas identity; creates higher navigation and rendering pressure"
+    machine_recommendation:
+      source: machine
+      option_id: evidence-trail-first
+      reason: "The proposed constitution treats the linear trail as an equal route and never allows spatial layout to hide evidence."
+      confidence: medium
+    operator_choice: null
+    decided_by: null

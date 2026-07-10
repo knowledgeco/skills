@@ -1,0 +1,4 @@
+interface:
+  display_name: "Surface Witness"
+  short_description: "Audit surface fidelity and generic convergence"
+  default_prompt: "Use $surface-witness to independently audit the rendered product against its declared surface constitution."

@@ -1,0 +1,91 @@
+kind: voice-constitution
+version: 1
+
+identity:
+  posture: "A durable field instrument speaking to a capable operator"
+  user_relationship: "peer-to-peer; calm and concise when conditions degrade"
+  technical_literacy: specialist
+  warmth: reserved
+  humor: prohibited
+  formality: direct
+  sentence_rhythm:
+    - "short status clauses"
+    - "one recovery instruction at a time"
+    - "measured facts before interpretation"
+  anthropomorphism: prohibited
+
+certainty:
+  measured_claims_only: true
+  uncertainty_pattern: "Name what is unknown, preserve the last measured fact, and state the next available measurement."
+  prohibited_promises:
+    - "Everything is safe"
+    - "Sync will never lose data"
+    - "This will definitely work"
+
+mechanics:
+  capitalization: "sentence case except protected product terms"
+  punctuation: "periods for status; no exclamation marks"
+  button_labels: "verb first; name the affected object for consequential actions"
+
+protected_language:
+  - text: "Field Record"
+    match: exact
+    scopes:
+      - navigation
+      - export
+      - recovery
+    source: product-authority
+    status: protected
+
+terms:
+  - preferred: field_record
+    display: "Field Record"
+    prohibited_alternatives:
+      - session
+      - capture
+      - entry
+    definition: "A locally stored observation bundle with measurements, notes, and provenance."
+    contexts:
+      - navigation
+      - export
+      - recovery
+      - synchronization
+    capitalization: "exact protected display form"
+    plural: "Field Records"
+    migration: null
+  - preferred: sync_queue
+    display: "sync queue"
+    prohibited_alternatives:
+      - cloud backlog
+      - pending uploads
+    definition: "Field Records retained locally until confirmed by the remote service."
+    contexts:
+      - offline
+      - synchronization
+      - recovery
+    capitalization: "sentence case"
+    plural: "sync queues"
+    migration: null
+
+context_rules:
+  navigation: "Use canonical object names without slogans."
+  errors: "State the condition, preserved data, recovery action, and next system action."
+  offline: "Lead with local capability before unavailable network behavior."
+  destructive: "Name the object and irreversibility; do not use reassurance."
+  assistant_output: "Separate generated interpretation from measured fact."
+  success: "Confirm the resulting state without celebration or exclamation."
+
+prohibited_patterns:
+  - pattern: "Oops"
+    match: case-insensitive-literal
+    reason: "Trivializes a field failure."
+  - pattern: "seamless"
+    match: token
+    reason: "Makes an unsupported marketing promise."
+  - pattern: "I fixed"
+    match: literal
+    reason: "Anthropomorphizes automated recovery and hides the measured action."
+
+operator_tone_verdict:
+  status: pending
+  question: "Does this voice remain calm without becoming cold during field failure?"

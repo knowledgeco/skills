@@ -1,0 +1,24 @@
+kind: delegated-child-contract
+version: 1
+authority:
+  origin: parent
+  status: active
+objective: "Attempt a child contract broader than its production parent."
+parent_envelope:
+  ref: parent-production.control
+  context: {}
+inherited_nonnegotiables:
+  product_behavior: adaptive
+  fidelity.public_api: exact
+  data_loss: prohibited
+local_freedom:
+  public_api: adaptive
+work_limit:
+  files: "entire repository"
+  completion_unit: milestone
+required_return:
+  - changed_artifacts
+  - verification_evidence
+  - deviations
+  - unresolved_assumptions
+  - confidence

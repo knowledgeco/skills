@@ -1,0 +1,12 @@
+kind: execution-envelope
+version: 1
+profile: production
+authority:
+  origin: repository
+  status: active
+operator_decisions:
+  release_posture:
+    source: machine
+    status: operator_decided
+    decision: ship
+    requested_for: "Choose whether to publish."

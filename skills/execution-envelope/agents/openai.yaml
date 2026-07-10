@@ -1,0 +1,4 @@
+interface:
+  display_name: "Execution Envelope"
+  short_description: "Bound autonomous coding work with explicit controls"
+  default_prompt: "Use $execution-envelope to define the effective autonomy, fidelity, granularity, evidence, deviation, escalation, and delegation constraints for this work."

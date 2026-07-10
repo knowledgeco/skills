@@ -1,0 +1,4 @@
+interface:
+  display_name: "Statewright"
+  short_description: "Complete workflows across their real state space"
+  default_prompt: "Use $statewright to inventory, implement, and verify the relevant states and recovery paths for this workflow."

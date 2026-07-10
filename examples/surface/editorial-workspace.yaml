@@ -1,0 +1,256 @@
+kind: surface-constitution
+version: 1
+constitution_id: longform-editorial-workspace
+
+authority:
+  status: machine_proposed
+  operator_confirmation: null
+
+identity:
+  posture: "A deliberate editorial room that rewards rereading, not a feed or productivity scoreboard"
+  audience_relationship: "Act as a quiet editorial counterpart who preserves the author's language and attention"
+  metaphors:
+    - "working manuscript"
+    - "annotated reading table"
+  tensions:
+    - "spacious but not precious"
+    - "literary without imitating print"
+    - "supportive without becoming chatty"
+  anti_goals:
+    - "engagement feed"
+    - "block-based productivity dashboard"
+  signature_traits:
+    - "revision context lives in a stable outer margin"
+    - "source and claim remain visually paired"
+    - "document rhythm survives editing chrome"
+  rejected_generic_patterns:
+    - "floating AI sparkle controls beside every paragraph"
+    - "analytics cards above the manuscript"
+    - "empty states that pressure the writer to publish"
+
+visual_grammar:
+  typography_hierarchy: "A reading face carries manuscript prose; a restrained sans-serif carries controls, provenance, and status"
+  geometry: "A measured text column with a contextual margin and quiet horizontal anchors"
+  radius_policy: "Mostly square document regions; modest soft corners on movable note slips only"
+  color_strategy: "Paper-adjacent neutrals with one restrained annotation family and explicit status contrast"
+  accent_limits: "Accent marks editorial interventions, never general navigation or decoration"
+  depth_strategy: "Layer only movable notes, comparison overlays, and temporary source previews"
+  borders_and_shadows: "Rules resemble editorial guides; soft shadow is reserved for detached material"
+  icon_posture: "Sparse text-adjacent symbols with labels or tooltips; manuscript actions favor words"
+  spacing_rhythm: "Prose rhythm follows reading measure; tools align to paragraph and section intervals"
+  density: "Low chrome density around prose, high information density inside provenance and revision views"
+  data_display_posture: "Revision and citation data read as marginal evidence, not business analytics"
+  prohibited_uses:
+    - "full-width control bars that sever the manuscript"
+    - "color-only revision authorship"
+    - "decorative paper texture that reduces legibility"
+
+interaction_grammar:
+  motion_principles:
+    - "Preserve reading position and sentence context during every transition"
+    - "Use motion only to relate a note, source, or revision to its textual anchor"
+  causal_transitions:
+    - "Opening a source grows from its citation marker without replacing the manuscript"
+    - "Accepting a revision leaves a reversible trace at the same passage"
+  timing_ranges:
+    - interaction: "typing and selection feedback"
+      range: "immediate"
+      reason: "The writing surface must not feel mediated"
+    - interaction: "margin note or source preview"
+      range: "160ms to 280ms"
+      reason: "The transition should preserve the anchor relationship without rushing the reader"
+  disclosure_behavior: "Reveal editorial depth in the margin, then in a comparison layer, while keeping prose primary"
+  navigation_behavior: "Navigate by document structure and anchors; returning restores exact reading and selection position"
+  interruption_behavior: "Autosave and collaboration events remain quiet unless text safety or authorship conflict is at risk"
+  undo_confirmation_policy: "Prefer durable revision history and undo; confirm only deletion that escapes recoverable history"
+  background_processing_feedback: "Show indexing, export, and source checks as margin tasks tied to the relevant document"
+  prohibited_motion:
+    - "cursor-following decorative animation"
+    - "automatic scroll on remote collaboration updates"
+    - "confetti or streak rewards for writing volume"
+
+content_grammar:
+  voice_posture: "Measured, specific, and subordinate to the author's prose"
+  warmth: "Warm through attentiveness and nonjudgmental clarity"
+  technical_depth: "Explain editorial and source mechanics plainly; preserve specialist terms inside the manuscript"
+  humor: "Rare and never in errors, authorship conflicts, or publication decisions"
+  anthropomorphism: "Suggestions identify their machine source; the workspace does not pretend to read or feel"
+  naming: "Use manuscript, passage, source, note, revision, and edition consistently"
+  labels: "Prefer editorial verbs such as compare, annotate, restore, and cite"
+  errors: "State what operation failed, what prose remains safe, and how to continue without losing position"
+  empty_states: "Offer a quiet starting structure without prescribing subject, tone, or publishing ambition"
+  confirmations: "Name the exact passage, edition, or export affected"
+  onboarding: "Teach one cycle of draft, annotate, compare, and restore in the user's own sample text"
+  prohibited_rhetorical_habits:
+    - "Your content"
+    - "Boost engagement"
+    - "Let AI do the heavy lifting"
+
+state_grammar:
+  empty:
+    status: specified
+    behavior: "Present a true blank manuscript with optional structure choices and no invented starter prose"
+    identity_cue: "Reading measure and marginal anchors exist before content"
+  loading:
+    status: specified
+    behavior: "Restore document geometry first, then fill prose and annotations without shifting the reading anchor"
+    identity_cue: "The manuscript silhouette remains stable"
+  partial:
+    status: specified
+    behavior: "Render recovered sections and mark unavailable sources or revisions exactly where referenced"
+    identity_cue: "Absence appears as editorial notation, not generic skeleton blocks"
+  stale:
+    status: specified
+    behavior: "Show the loaded edition and newer-available status without replacing unsaved local work"
+    identity_cue: "Edition provenance remains in the margin"
+  offline:
+    status: specified
+    behavior: "Keep local drafting, annotation, and history available; queue collaboration and source checks"
+    identity_cue: "A quiet persistent folio mark names local-only status"
+  permission_denied:
+    status: specified
+    behavior: "Retain readable passages, identify the restricted source or action, and offer a permission route"
+    identity_cue: "Restriction attaches to the relevant passage or source"
+  validation_failure:
+    status: specified
+    behavior: "Preserve export or citation inputs and annotate exact invalid fields without leaving the manuscript"
+    identity_cue: "Correction reads like an editorial mark tied to its field"
+  recoverable_error:
+    status: specified
+    behavior: "Keep every draft change, offer retry or local continuation, and explain queued work"
+    identity_cue: "Text safety is stated before recovery instructions"
+  terminal_error:
+    status: specified
+    behavior: "Open a recovery edition, identify the last durable revision, and provide exportable salvage"
+    identity_cue: "The workspace treats the manuscript as the protected artifact"
+  success:
+    status: specified
+    behavior: "Confirm save, export, or source check beside its document anchor without interrupting reading"
+    identity_cue: "Completion is a quiet provenance mark"
+  interruption:
+    status: specified
+    behavior: "Preserve cursor and selection, then present authorship conflict as an explicit comparison"
+    identity_cue: "Conflicting passages are compared as editions rather than merged invisibly"
+  degraded_operation:
+    status: specified
+    behavior: "Keep writing and local history active while naming unavailable collaboration or source features"
+    identity_cue: "Capability loss stays subordinate to the manuscript but remains persistent"
+
+responsive_grammar:
+  what_compresses:
+    - "Outer margins narrow before the manuscript reading measure does"
+  what_reorders:
+    - "Source context follows its passage on narrow screens instead of occupying a parallel margin"
+  sequential_transformations:
+    - "Manuscript, annotation, and source comparison become passage then note then source sequence"
+  drawer_transformations:
+    - "Document outline and inactive notes move into anchored drawers with counts and return position"
+  dense_information:
+    - "Revision metadata collapses to author, time, and action; full provenance expands on request"
+  table_transformations:
+    - "Multi-column revision comparisons become paired passage cards with synchronized line anchors"
+  persistent_elements:
+    - "Document title, save state, current edition, and active passage anchor"
+  never_disappear:
+    - "Unsaved status, authorship conflict, source availability, and undo access"
+
+fidelity:
+  information_architecture: bounded
+  primary_workflow: locked
+  brand_posture: locked
+  typography: bounded
+  layout_composition: bounded
+  component_geometry: interpretive
+  microinteraction: interpretive
+  copy: locked
+  responsive_transformation: bounded
+  decorative_detail: experimental
+
+granularity:
+  macro:
+    autonomy: bounded
+    review_unit: "one reading and editing flow across wide and narrow forms"
+  meso:
+    autonomy: adaptive
+    review_unit: "one manuscript-support family such as notes, sources, or revisions"
+  micro:
+    autonomy: bounded
+    review_unit: "one passage-level interaction including focus, selection, and reduced motion"
+
+references:
+  - id: annotated-working-manuscripts
+    label: "Locally documented annotated working manuscripts"
+    role: reference
+    authority: local_document
+    problem_addressed: "Keep commentary physically related to prose without replacing it"
+    attributes_to_borrow:
+      - "anchor notes to a stable passage"
+      - "separate authored prose from editorial marks"
+    attributes_to_reject:
+      - "print-only page constraints"
+      - "color assumptions that fail accessible contrast"
+    transferable_principles:
+      - "Editorial context is easier to evaluate when its textual anchor remains visible"
+    non_transferable_structure:
+      - "Physical pagination and publication-house notation"
+  - id: engagement-writing-feed
+    label: "Engagement-oriented writing feed"
+    role: anti_reference
+    authority: machine_proposed
+    problem_addressed: "Suppress productivity scoring and publish-pressure patterns"
+    attributes_to_borrow: []
+    attributes_to_reject:
+      - "streaks and volume metrics"
+      - "prominent engagement predictions"
+    transferable_principles: []
+    non_transferable_structure:
+      - "Feed hierarchy and social-performance model"
+
+synthesis_target:
+  statement: "A digital manuscript room where prose remains primary and every intervention retains an anchor and provenance"
+  combine:
+    - "anchored editorial context"
+    - "reversible digital history and responsive sequencing"
+  avoid:
+    - "literal paper simulation"
+    - "feed and dashboard composition"
+
+distinctiveness_budget:
+  budget_rule: "Concentrate identity in manuscript rhythm, anchored revision context, and source-to-claim relationships"
+  allocations:
+    - area: manuscript-and-margin
+      identity_load: high
+      reason: "The relationship between prose and intervention defines the product"
+    - area: source-library
+      identity_load: medium
+      reason: "Provenance posture matters while search controls may remain familiar"
+    - area: account-settings
+      identity_load: conventional
+      reason: "Predictable controls reduce distraction from writing"
+
+exceptions:
+  - area: facsimile-view
+    rule_broken: "standard manuscript reading measure"
+    reason: "Source facsimiles require edge-to-edge inspection before returning to the anchored passage"
+    classification: exception
+    status: proposed
+    authority: machine_proposed
+
+operator_decisions:
+  - id: annotation-primary-signal
+    question: "Should editorial annotations rely primarily on restrained color or typographic marks?"
+    status: pending
+    options:
+      - id: restrained-color
+        label: "Restrained color family"
+        tradeoff: "Faster grouping but requires careful monochrome and contrast fallback"
+      - id: typographic-marks
+        label: "Typographic marks"
+        tradeoff: "More durable in print and monochrome but introduces a notation vocabulary"
+    machine_recommendation:
+      source: machine
+      option_id: typographic-marks
+      reason: "The proposed posture values durable editorial relationships over ambient decoration."
+      confidence: low
+    operator_choice: null
+    decided_by: null

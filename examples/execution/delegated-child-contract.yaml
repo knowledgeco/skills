@@ -1,0 +1,42 @@
+kind: delegated-child-contract
+version: 1
+authority:
+  origin: parent
+  status: active
+objective: Implement offline queue replay for the field notebook sync subsystem.
+parent_envelope:
+  ref: zoned-example.yaml
+  context:
+    component: sync
+    workflow: offline-replay
+    domain: field-data
+x-parent-task-id: sync-offline-replay
+
+inherited_nonnegotiables:
+  product_behavior: exact
+  data_loss: prohibited
+  public_api: bounded
+
+tightened_constraints:
+  public_api: unchanged
+
+local_freedom:
+  internal_data_structure: adaptive
+  helper_layout: adaptive
+
+work_limit:
+  files: queue subsystem only
+  completion_unit: one_acceptance_criterion
+
+required_return:
+  - changed_artifacts
+  - verification_evidence
+  - deviations
+  - unresolved_assumptions
+  - confidence
+
+escalate_on:
+  - acceptance_criterion_failure
+  - data_loss_risk
+  - fidelity_conflict
+  - public_api_change
