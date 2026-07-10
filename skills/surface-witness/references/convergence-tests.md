@@ -58,4 +58,4 @@ Compare high-, medium-, and conventional-identity areas. Find both underinvestme
 
 ## Selecting tests
 
-Choose tests whose failure could change a decision. For each omitted test, record either `not applicable` with a reason or `not testable` with the missing input. Never claim the full suite passed when only a subset ran.
+Account for each of the nine built-in tests exactly once. Run tests whose failure could change a decision; for every test not run, retain its check record as `not applicable` with a reason or `not testable` with the missing input. Never claim the full suite passed when only a subset ran. Repository-local `x-*` tests may be added without replacing a built-in test.

@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://knowledgeco.github.io/skills/schemas/voice-constitution.schema.json",
-  "title": "KnowledgeCo Voice Constitution",
+  "title": "Airworthiness Voice Constitution",
   "description": "A portable product-language contract with protected exact language, canonical terms, contextual rules, and operator-owned tone verdicts.",
   "type": "object",
   "required": ["kind", "version", "identity", "certainty", "mechanics", "protected_language", "terms", "context_rules", "prohibited_patterns", "operator_tone_verdict"],
@@ -66,9 +66,10 @@
     "anthropomorphism": {"anyOf": [{"enum": ["prohibited", "bounded", "allowed"]}, {"$ref": "#/$defs/extensionToken"}]},
     "protectedLanguage": {
       "type": "object",
-      "required": ["text", "match", "scopes", "source", "status"],
+      "required": ["text", "term_ref", "match", "scopes", "source", "status"],
       "properties": {
         "text": {"type": "string", "minLength": 1},
+        "term_ref": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
         "match": {"enum": ["exact", "case-sensitive", "protected-span"]},
         "scopes": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}, "uniqueItems": true},
         "source": {"enum": ["operator", "product-authority"]},

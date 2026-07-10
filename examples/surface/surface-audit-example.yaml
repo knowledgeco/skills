@@ -118,8 +118,98 @@ checks:
       operator_choice: null
       operator_reason: null
 
+  - id: monochrome-artifact-missing
+    test: monochrome
+    input_artifact: "artifact://field-tool/build-184/capture/monochrome"
+    method: "Inspect a monochrome capture for preserved hierarchy, status meaning, focus, and warning distinctions."
+    evidence:
+      - class: not-testable
+        source: "artifact-inventory/build-184"
+        observation: "No monochrome capture or executable color override was supplied to this witness."
+    finding:
+      status: not-testable
+      grade: not-testable
+      statement: "Monochrome resilience is not established by the available artifact set."
+    affected_rules: []
+    counterevidence: []
+    remediation: null
+    decision_route: not-applicable
+    human_verdict: null
+
+  - id: copy-substitution-fixture-missing
+    test: copy-substitution
+    input_artifact: "artifact://field-tool/build-184/fixture/copy-substitution"
+    method: "Substitute longer, shorter, missing, and localized copy while preserving the declared component structure."
+    evidence:
+      - class: not-testable
+        source: "artifact-inventory/build-184"
+        observation: "The build exposes no controlled copy-substitution fixture or localization harness."
+    finding:
+      status: not-testable
+      grade: not-testable
+      statement: "Resistance to copy-length and substitution pressure remains unmeasured."
+    affected_rules: []
+    counterevidence: []
+    remediation: null
+    decision_route: not-applicable
+    human_verdict: null
+
+  - id: full-state-fixtures-missing
+    test: state
+    input_artifact: "artifact://field-tool/build-184/fixture/state-matrix"
+    method: "Execute every required state in the linked state manifest and compare recovery, access, copy, and responsive behavior."
+    evidence:
+      - class: not-testable
+        source: "artifact-inventory/build-184"
+        observation: "The witness received the manifest but not executable fixtures for every required state."
+    finding:
+      status: not-testable
+      grade: not-testable
+      statement: "The complete declared state space cannot be certified from the supplied build controls."
+    affected_rules: []
+    counterevidence: []
+    remediation: null
+    decision_route: not-applicable
+    human_verdict: null
+
+  - id: exception-fixture-missing
+    test: exception
+    input_artifact: "artifact://field-tool/build-184/fixture/declared-exceptions"
+    method: "Render each declared surface exception and verify that its reason, boundary, and non-propagation rule remain visible."
+    evidence:
+      - class: not-testable
+        source: "artifact-inventory/build-184"
+        observation: "No exception-specific fixture was supplied for the declared accessibility and utility deviations."
+    finding:
+      status: not-testable
+      grade: not-testable
+      statement: "Exception boundaries remain unverified in the current artifact set."
+    affected_rules: []
+    counterevidence: []
+    remediation: null
+    decision_route: not-applicable
+    human_verdict: null
+
+  - id: distinctiveness-comparison-set-missing
+    test: distinctiveness-budget
+    input_artifact: "artifact://field-tool/build-184/comparison/distinctiveness-budget"
+    method: "Compare high-identity, medium-identity, and conventional-utility surfaces against the constitution's allocated distinctiveness pressure."
+    evidence:
+      - class: not-testable
+        source: "artifact-inventory/build-184"
+        observation: "The witness received isolated specimens but no normalized cross-identity comparison set."
+    finding:
+      status: not-testable
+      grade: not-testable
+      statement: "Distribution of distinctiveness across identity loads remains unmeasured."
+    affected_rules: []
+    counterevidence: []
+    remediation: null
+    decision_route: not-applicable
+    human_verdict: null
+
 operator_release_verdict:
   status: pending
   question: "After the narrow offline mismatch is corrected, does this surface preserve the intended field-instrument character strongly enough to ship?"
 
-machine_summary: "One confirmed responsive-state mismatch, one withdrawn library-residue finding, two checks without implementation mismatch, and two pending operator verdicts."
+machine_summary: "Nine convergence tests are accounted for: one confirmed responsive-state mismatch, one withdrawn library-residue finding, two supported checks, and five checks explicitly not testable from the supplied artifacts. Two operator verdicts remain pending."

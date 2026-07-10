@@ -14,7 +14,9 @@ inherited_nonnegotiables:
 local_freedom:
   public_api: adaptive
 work_limit:
-  files: "entire repository"
+  files:
+    - "**"
+  scope: repository
   completion_unit: milestone
 required_return:
   - changed_artifacts

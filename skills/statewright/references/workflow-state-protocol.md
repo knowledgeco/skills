@@ -52,4 +52,4 @@ For every required state, check:
 - access behavior and narrow-screen recovery are implemented;
 - any human verdict remains pending until supplied.
 
-Keep the manifest incomplete when any required item fails. The semantic validator should also reject duplicate state IDs, unknown blocker IDs, a `complete` claim with blockers, and a `complete` claim containing non-implemented required states.
+Keep the manifest incomplete when any required item fails. The semantic validator should also reject duplicate state IDs, unknown blocker IDs, a `complete` claim with blockers, a `complete` claim containing non-implemented required states, any non-passing required evidence, and any test binding without matching passed evidence at the same reference.

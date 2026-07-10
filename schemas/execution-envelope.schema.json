@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://knowledgeco.github.io/skills/schemas/execution-envelope.schema.json",
-  "title": "KnowledgeCo execution envelope and delegated child contract",
+  "title": "Airworthiness execution envelope and delegated child contract",
   "description": "Validates version 1 execution-envelope source files and delegated child contracts. Semantic resolution must additionally enforce profile expansion, monotonic zone merging, and inheritance rules.",
   "x-knowledgeco-profile-defaults": {
     "explore": {
@@ -721,23 +721,23 @@
       "additionalProperties": {"$ref": "#/$defs/constraintValue"}
     },
     "fileLimit": {
-      "oneOf": [
-        {"type": "string", "minLength": 1},
-        {
-          "type": "array",
-          "minItems": 1,
-          "uniqueItems": true,
-          "items": {"type": "string", "minLength": 1}
-        }
-      ]
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))\\S+$"
+      },
+      "description": "Repository-root-relative file or path patterns. Free-form scope prose is not valid."
     },
     "workLimit": {
       "type": "object",
-      "required": ["files", "completion_unit"],
+      "required": ["files", "scope", "completion_unit"],
       "properties": {
         "files": {"$ref": "#/$defs/fileLimit"},
-        "completion_unit": {"$ref": "#/$defs/granularityValue"},
-        "max_files": {"type": "integer", "minimum": 1}
+        "scope": {"$ref": "#/$defs/granularityValue"},
+        "completion_unit": {"$ref": "#/$defs/granularityValue"}
       },
       "patternProperties": {"^x-[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$": {}},
       "additionalProperties": false
@@ -783,7 +783,7 @@
     },
     "delegatedChildContract": {
       "type": "object",
-      "required": ["kind", "version", "authority", "objective", "parent_envelope", "inherited_nonnegotiables", "local_freedom", "work_limit", "required_return"],
+      "required": ["kind", "version", "authority", "objective", "parent_envelope", "inherited_nonnegotiables", "local_freedom", "work_limit", "required_return", "escalate_on"],
       "properties": {
         "kind": {"const": "delegated-child-contract"},
         "version": {"const": 1},

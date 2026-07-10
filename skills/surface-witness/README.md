@@ -37,8 +37,8 @@ The shared schema and worked example live at `schemas/surface-audit.schema.json`
 Clone the umbrella repository, then copy this skill into the agent's skill directory:
 
 ```bash
-git clone https://github.com/knowledgeco/skills
-cp -R skills/skills/surface-witness "${CODEX_HOME:-$HOME/.codex}/skills/surface-witness"
+git clone https://github.com/knowledgeco/airworthiness
+cp -R airworthiness/skills/surface-witness "${CODEX_HOME:-$HOME/.codex}/skills/surface-witness"
 ```
 
 For Claude Code, copy the same folder to `~/.claude/skills/surface-witness`. For Cursor, Windsurf, custom loops, or local models, load `SKILL.md` as a project rule or system-prompt block and expose the reference files when the audit needs them. The behavioral contract is unchanged.

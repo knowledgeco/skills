@@ -1,4 +1,4 @@
-# KnowledgeCo control-plane routing
+# Airworthiness control-plane routing
 
 Use the smallest discipline that governs the active failure seam. Each skill is standalone; related skills increase continuity or evidence without becoming dependencies.
 

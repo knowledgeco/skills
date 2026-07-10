@@ -16,7 +16,9 @@ tightened_constraints:
 local_freedom:
   internal_data_structure: adaptive
 work_limit:
-  files: "src/offline/**"
+  files:
+    - src/offline/**
+  scope: component
   completion_unit: one_acceptance_criterion
 required_return:
   - changed_artifacts

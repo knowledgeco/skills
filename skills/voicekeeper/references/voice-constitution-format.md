@@ -34,6 +34,7 @@ mechanics:
 
 protected_language:
   - text: "Field Record"
+    term_ref: field_record
     match: exact
     scopes: [navigation, export]
     source: operator
@@ -86,6 +87,8 @@ Apply rules in this order unless the local repository declares another:
 5. general posture.
 
 When two rules conflict at the same level, stop and surface the conflict. Do not silently choose the more generic one.
+
+When protected exact language and a canonical term overlap in scope, the term must preserve the protected display form and capitalization. Its plural must preserve that display form, and its migration remains null while the protected status is active. A migration away from protected language requires the owning operator or product authority to change the protected record first.
 
 ## Versioning
 

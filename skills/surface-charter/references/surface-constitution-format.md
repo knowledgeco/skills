@@ -114,7 +114,7 @@ A pending record keeps authorship visible:
   decided_by: null
 ```
 
-Never convert a recommendation into `operator_choice`. When the operator decides, set `status: decided`, copy the supplied choice, and set `decided_by: operator`.
+Keep decision IDs unique, keep option IDs unique within each decision, and require both `machine_recommendation.option_id` and a decided `operator_choice` to name one of that decision's options. Never convert a recommendation into `operator_choice`. When the operator decides, set `status: decided`, copy the supplied choice, and set `decided_by: operator`.
 
 ## Maintenance
 

@@ -148,9 +148,11 @@ parent_envelope:
     domain: field-data
 
 inherited_nonnegotiables:
+  autonomy.publication: prohibited
   product_behavior: exact
   data_loss: prohibited
   public_api: bounded
+  # Continue with every remaining effective parent control.
 
 tightened_constraints:
   public_api: unchanged
@@ -160,7 +162,9 @@ local_freedom:
   helper_layout: adaptive
 
 work_limit:
-  files: queue subsystem only
+  files:
+    - src/sync/**
+  scope: component
   completion_unit: one_acceptance_criterion
 
 required_return:
@@ -174,11 +178,11 @@ required_return:
 Compilation steps:
 
 1. State one observable objective.
-2. Select every parent constraint relevant to the child's files, component, workflow, domain, external effects, and acceptance criterion.
-3. Copy those effective values into `inherited_nonnegotiables`; do not paraphrase away strength. Always carry the portable floor: `fidelity.product_behavior`, `fidelity.public_api`, and `deviation.data_loss`, using documented flat aliases if preferred.
-4. Name freedom only for dimensions the parent leaves adaptive or interpretive.
-5. Set a file or subsystem boundary and one completion unit no larger than `granularity.subagent_task` and `granularity.execution_batch`.
-6. Copy all relevant escalation events.
+2. Copy every effective parent control into `inherited_nonnegotiables`; do not let the child silently decide that a parent constraint is irrelevant. Use documented flat aliases if preferred.
+3. Record stricter child values separately in `tightened_constraints`; the inherited map still retains the measured parent value.
+4. Name freedom only for child-local extension dimensions that do not replace a parent control.
+5. Set `files` to repository-root-relative path patterns, a `scope` no broader than parent `granularity.diff_scope`, and one completion unit no larger than `granularity.subagent_task` and `granularity.execution_batch`. Free-form file prose is invalid. A non-repository scope needs a literal root prefix before any glob; `one_file` and `one_symbol` require one exact non-glob file path.
+6. Copy every parent escalation event. Child-local escalation events may be added, never substituted.
 7. Require the five standard return fields. Add an `x-*` return token only when a local consumer understands it.
 
 Flat aliases in the brief map as follows:
@@ -196,12 +200,13 @@ Other keys may use a documented flat alias or a dotted control path. Preserve th
 Perform schema validation plus these semantic checks:
 
 1. `authority.origin` is `parent` and status is `active`.
-2. Every inherited value equals the effective parent value for the same canonical key.
+2. Every effective parent control is present, and every inherited value equals the effective parent value for the same canonical key.
 3. Every `tightened_constraints` key exists in `inherited_nonnegotiables` and its value is equal or stricter.
 4. `local_freedom` is disjoint from inherited and tightened keys after alias canonicalization.
-5. Work limits do not exceed either parent batch or subagent-task granularity.
+5. Work scope does not exceed parent `granularity.diff_scope`, and the completion unit does not exceed either parent batch or subagent-task granularity.
 6. `required_return` contains `changed_artifacts`, `verification_evidence`, `deviations`, `unresolved_assumptions`, and `confidence`.
-7. No operator decision changed state during compilation.
+7. Every parent escalation event remains present.
+8. No operator decision changed state during compilation.
 
 A child may issue a new contract for its own child only by repeating this compilation against its effective constraints. It may tighten inherited values and record the change in `tightened_constraints`; it may not erase the original inherited value.
 

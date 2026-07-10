@@ -29,6 +29,7 @@ mechanics:
 
 protected_language:
   - text: "Field Record"
+    term_ref: field_record
     match: exact
     scopes:
       - navigation

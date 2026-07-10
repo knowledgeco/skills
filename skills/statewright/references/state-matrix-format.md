@@ -1,6 +1,6 @@
 # State matrix format
 
-Use the repository's established format when one exists. Otherwise create a YAML manifest validated by `schemas/state-manifest.schema.json`.
+Use the repository's established format when one exists. Otherwise create the YAML manifest below. In a full Airworthiness checkout, validate it with `schemas/state-manifest.schema.json` and `tools/validate_control_files.py`. A standalone skill-only install does not contain those shared assets, so use the format without claiming machine validation or copy the schema and validator from Airworthiness first.
 
 ## Contents
 
@@ -113,4 +113,4 @@ Use `pending` with null verdict fields until a human supplies a perceptual or st
 
 ## Completion
 
-Set `completion.status` to `complete` only when every required state is implemented and carries the evidence required by local acceptance criteria. Otherwise use `incomplete`, `unknown`, or `not_claimed` and list known blockers by stable state ID. Schema validation proves shape; the validator's semantic pass must prove blocker references and completion consistency.
+Set `completion.status` to `complete` only when every required state is implemented, every required evidence item passes, and every `test_bindings` entry has matching passed evidence with the same reference and compatible class. Otherwise use `incomplete`, `unknown`, or `not_claimed` and list known blockers by stable state ID. Schema validation proves shape; the validator's semantic pass must prove blocker references and completion consistency.

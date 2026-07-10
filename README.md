@@ -1,6 +1,8 @@
-# KnowledgeCo control skills
+# Airworthiness
 
-KnowledgeCo control skills give coding agents explicit operating boundaries without making the operator micromanage implementation. This repository adds two portable control planes to the existing KnowledgeCo skill family:
+*Airworthiness — for the solo developer who still needs a team to make it fly.*
+
+Airworthiness gives coding agents explicit operating boundaries without making the operator micromanage implementation. This repository adds two portable control planes to the existing KnowledgeCo skill family:
 
 - **Execution control** governs autonomy, fidelity, granularity, deviation, evidence, escalation, and delegated inheritance.
 - **Surface control** governs product posture, visual and interaction grammar, voice, real state completeness, design lineage, specimen selection, and independent surface evidence.
@@ -38,20 +40,20 @@ See [CONTROL-PLANE.md](CONTROL-PLANE.md) for routing and composition.
 Clone the repository:
 
 ```bash
-git clone https://github.com/knowledgeco/skills knowledgeco-skills
+git clone https://github.com/knowledgeco/airworthiness
 ```
 
 Install one skill for Codex:
 
 ```bash
-cp -R knowledgeco-skills/skills/execution-envelope "${CODEX_HOME:-$HOME/.codex}/skills/execution-envelope"
+cp -R airworthiness/skills/execution-envelope "${CODEX_HOME:-$HOME/.codex}/skills/execution-envelope"
 ```
 
 Install the whole new family for Codex:
 
 ```bash
 mkdir -p "${CODEX_HOME:-$HOME/.codex}/skills"
-cp -R knowledgeco-skills/skills/* "${CODEX_HOME:-$HOME/.codex}/skills/"
+cp -R airworthiness/skills/* "${CODEX_HOME:-$HOME/.codex}/skills/"
 ```
 
 For Claude Code, use `~/.claude/skills/` instead. For Cursor, Windsurf, custom agent loops, or local models, load a selected `SKILL.md` in the harness's project rules or system prompt and expose its directly linked references. Only automatic triggering is harness-specific; the disciplines and repository artifacts are model-agnostic.
@@ -120,7 +122,7 @@ Every rule must prevent a predictable failure, make a false claim impossible, pr
 
 MIT — free to use, modify, fork, and redistribute, with attribution retained. See [LICENSE](LICENSE).
 
-KnowledgeCo control skills are a free offering from **KnowledgeCo Software**.
+Airworthiness is a free offering from **KnowledgeCo Software**.
 
 - GitHub: [@knowledgeco](https://github.com/knowledgeco)
 - Threads: [@knowledgeco_sw](https://www.threads.net/@knowledgeco_sw)

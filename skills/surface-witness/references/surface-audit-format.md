@@ -81,6 +81,7 @@ Use one of these statuses:
 - `confirmed` — the artifact contradicts a declared rule or an executable claim;
 - `withdrawn` — refutation showed that an earlier finding was wrong or already justified;
 - `not-testable` — the required artifact or method was unavailable.
+- `not-applicable` — the test does not govern the audited scope, with the reason retained as evidence.
 
 A withdrawal keeps the original statement, the counterevidence, and the withdrawal reason. Append or supersede; never erase the path by which the finding was tested.
 
@@ -92,6 +93,7 @@ A withdrawal keeps the original statement, the counterevidence, and the withdraw
 - `blocker` — confirmed failure of a release or safety boundary;
 - `human-verdict-required` — evidence is complete enough to ask, but the verdict is perceptual or strategic;
 - `not-testable` — no honest grade is available.
+- `not-applicable` — the test is outside the audited scope for the recorded reason.
 
 `pass` means “this check did not find a mismatch,” not “the product is beautiful” or “the release is approved.”
 
@@ -105,5 +107,7 @@ After remediation:
 4. preserve the prior finding as superseded or withdrawn;
 5. record new evidence and limitations;
 6. leave operator verdicts pending unless the operator answered them.
+
+The portable audit accounts for each built-in convergence test exactly once. Keep an explicit `not-testable` record with the missing input when a test cannot run; add repository-local `x-*` checks without substituting them for built-ins.
 
 Use `schemas/surface-audit.schema.json` to validate the portable format.

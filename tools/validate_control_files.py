@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate KnowledgeCo control files and resolve execution envelopes.
+"""Validate Airworthiness control files and resolve execution envelopes.
 
 The tool is deliberately read-only: it parses local YAML/JSON, validates against
 the repository's bundled schemas, performs cross-field semantic checks, and
@@ -59,6 +59,17 @@ REQUIRED_CHILD_NONNEGOTIABLES = {
     "fidelity.product_behavior",
     "fidelity.public_api",
     "deviation.data_loss",
+}
+BUILTIN_CONVERGENCE_TESTS = {
+    "logo-swap",
+    "monochrome",
+    "thumbnail",
+    "component-library-residue",
+    "mobile-mutation",
+    "copy-substitution",
+    "state",
+    "exception",
+    "distinctiveness-budget",
 }
 
 
@@ -580,6 +591,9 @@ def resolve_execution_envelope(
         return {}, [Issue("$.kind", "effective resolution requires kind: execution-envelope")]
     profile = data.get("profile")
     defaults = _profile_defaults(schema)
+    custom_profile_issues = _custom_profile_completeness_issues(data, schema)
+    if custom_profile_issues:
+        return {}, custom_profile_issues
     if profile in defaults:
         effective = copy.deepcopy(defaults[profile])
         provenance: dict[str, list[dict[str, Any]]] = {}
@@ -655,6 +669,33 @@ def _known_control_paths(schema: Mapping[str, Any]) -> set[str]:
         if isinstance(profile, Mapping):
             paths.update(path for path in _flatten_controls(profile) if path != "escalate_on")
     return paths
+
+
+def _custom_profile_completeness_issues(
+    data: Mapping[str, Any],
+    schema: Mapping[str, Any],
+) -> list[Issue]:
+    profile = data.get("profile")
+    if not isinstance(profile, str) or not profile.startswith("x-"):
+        return []
+    explicit = {key: data[key] for key in CONTROL_FAMILIES if key in data}
+    actual_paths = set(_flatten_controls(explicit))
+    missing_paths = sorted(_known_control_paths(schema) - actual_paths)
+    issues = [
+        Issue(
+            "$.profile",
+            f"custom profile {profile!r} must declare every control family and portable control; missing {path!r}",
+        )
+        for path in missing_paths
+    ]
+    if "escalate_on" not in data:
+        issues.append(
+            Issue(
+                "$.profile",
+                f"custom profile {profile!r} must declare every control family, portable control, and escalate_on",
+            )
+        )
+    return issues
 
 
 def _canonical_constraint_key(key: str, schema: Mapping[str, Any]) -> str:
@@ -753,6 +794,7 @@ def execution_semantic_issues(
     if kind == "execution-envelope":
         profile = data.get("profile")
         defaults = _profile_defaults(schema)
+        issues.extend(_custom_profile_completeness_issues(data, schema))
         authority_origin = data.get("authority", {}).get("origin") if isinstance(data.get("authority"), Mapping) else None
         explicit = {key: data[key] for key in CONTROL_FAMILIES if key in data}
         if "escalate_on" in data:
@@ -827,6 +869,13 @@ def execution_semantic_issues(
         issues.extend(parent_issues)
         if parent_controls is not None:
             parent_flat = _flatten_controls(parent_controls)
+            for key in sorted(set(parent_flat) - {"escalate_on"} - set(inherited_map)):
+                issues.append(
+                    Issue(
+                        "$.inherited_nonnegotiables",
+                        f"missing resolved parent constraint {key!r}; delegated contracts must carry the complete effective parent control set",
+                    )
+                )
             for key, (raw_key, value) in inherited_map.items():
                 if key not in parent_flat:
                     issues.append(Issue(f"$.inherited_nonnegotiables.{raw_key}", f"constraint {key!r} does not exist in the resolved parent"))
@@ -840,7 +889,18 @@ def execution_semantic_issues(
                         f"local freedom {value!r} does not equal resolved parent {key} value {parent_flat[key]!r}; parent controls cannot be omitted and reintroduced as freedom",
                     ))
 
-            completion_unit = data.get("work_limit", {}).get("completion_unit") if isinstance(data.get("work_limit"), Mapping) else None
+            parent_escalations = set(parent_flat.get("escalate_on", []))
+            child_escalations = set(data.get("escalate_on", []))
+            for missing in sorted(parent_escalations - child_escalations):
+                issues.append(
+                    Issue(
+                        "$.escalate_on",
+                        f"missing parent escalation {missing!r}; child escalation obligations accumulate and may not be discarded",
+                    )
+                )
+
+            work_limit = data.get("work_limit", {}) if isinstance(data.get("work_limit"), Mapping) else {}
+            completion_unit = work_limit.get("completion_unit")
             for parent_path in ("granularity.execution_batch", "granularity.subagent_task"):
                 parent_value = parent_flat.get(parent_path)
                 if completion_unit is None or parent_value is None or completion_unit == parent_value:
@@ -852,6 +912,45 @@ def execution_semantic_issues(
                     issues.append(Issue("$.work_limit.completion_unit", f"cannot prove completion unit {completion_unit!r} is no broader than parent {parent_path} {parent_value!r}"))
                 elif child_rank < parent_rank:
                     issues.append(Issue("$.work_limit.completion_unit", f"completion unit {completion_unit!r} is broader than parent {parent_path} {parent_value!r}"))
+
+            scope = work_limit.get("scope")
+            parent_scope = parent_flat.get("granularity.diff_scope")
+            if scope is not None and parent_scope is not None and scope != parent_scope:
+                table = _table_for_comparison(tables, "granularity.diff_scope", parent_scope, scope)
+                parent_rank = _rank_value(table, parent_scope)
+                child_rank = _rank_value(table, scope)
+                if parent_rank is None or child_rank is None:
+                    issues.append(Issue("$.work_limit.scope", f"cannot prove scope {scope!r} is no broader than parent granularity.diff_scope {parent_scope!r}"))
+                elif child_rank < parent_rank:
+                    issues.append(Issue("$.work_limit.scope", f"scope {scope!r} is broader than parent granularity.diff_scope {parent_scope!r}"))
+
+            files = work_limit.get("files")
+            issues.extend(zone_match_issues({"path": files}, "$.work_limit.files"))
+            if isinstance(files, list) and scope != "repository":
+                for index, pattern in enumerate(files):
+                    try:
+                        normalized_pattern = _normalize_match_token(pattern, "path") if isinstance(pattern, str) else ""
+                    except ValueError:
+                        normalized_pattern = ""
+                    first_segment = normalized_pattern.split("/", 1)[0] if normalized_pattern else ""
+                    if not first_segment or _contains_glob(first_segment):
+                        issues.append(
+                            Issue(
+                                f"$.work_limit.files[{index}]",
+                                f"repository-wide pattern or unrooted glob {pattern!r} contradicts narrower scope {scope!r}; declare a literal repository-root prefix",
+                            )
+                        )
+                if scope in {"one_file", "one_symbol"} and (
+                    len(files) != 1
+                    or not isinstance(files[0], str)
+                    or _contains_glob(files[0])
+                ):
+                    issues.append(
+                        Issue(
+                            "$.work_limit.files",
+                            f"scope {scope!r} requires exactly one non-glob file path",
+                        )
+                    )
 
         required_return = set(data.get("required_return", []))
         for missing in sorted(REQUIRED_CHILD_RETURN - required_return):
@@ -887,6 +986,68 @@ def voice_semantic_issues(data: Mapping[str, Any]) -> list[Issue]:
             if isinstance(alternative, str) and alternative.casefold() in displays:
                 owner = displays[alternative.casefold()]
                 issues.append(Issue(f"$.terms[{index}].prohibited_alternatives", f"alternative {alternative!r} is the display form of terms[{owner}]"))
+    protected_language = data.get("protected_language", [])
+    for protected_index, protected in enumerate(protected_language):
+        if not isinstance(protected, Mapping) or protected.get("match") not in {"exact", "case-sensitive", "protected-span"}:
+            continue
+        protected_text = protected.get("text")
+        protected_scopes = set(protected.get("scopes", []))
+        if not isinstance(protected_text, str):
+            continue
+        term_ref = protected.get("term_ref")
+        term_index = preferred.get(term_ref) if isinstance(term_ref, str) else None
+        if term_index is None:
+            issues.append(
+                Issue(
+                    f"$.protected_language[{protected_index}].term_ref",
+                    f"protected exact language {protected_text!r} does not resolve to a canonical term",
+                )
+            )
+            continue
+        term = terms[term_index]
+        if not isinstance(term, Mapping):
+            continue
+        display = term.get("display")
+        contexts = set(term.get("contexts", []))
+        missing_scopes = sorted(protected_scopes - contexts)
+        if missing_scopes:
+            issues.append(
+                Issue(
+                    f"$.terms[{term_index}].contexts",
+                    f"canonical term for protected exact language {protected_text!r} is missing protected scopes {missing_scopes!r}",
+                )
+            )
+        if protected_text != display:
+            issues.append(
+                Issue(
+                    f"$.terms[{term_index}].display",
+                    f"display {display!r} conflicts with protected exact language {protected_text!r}",
+                )
+            )
+        capitalization = term.get("capitalization")
+        if not isinstance(capitalization, str) or not ({"exact", "protected"} & set(capitalization.casefold().replace("-", " ").split())):
+            issues.append(
+                Issue(
+                    f"$.terms[{term_index}].capitalization",
+                    f"capitalization must preserve protected exact language {protected_text!r}",
+                )
+            )
+        plural = term.get("plural")
+        if isinstance(plural, str) and not plural.startswith(protected_text):
+            issues.append(
+                Issue(
+                    f"$.terms[{term_index}].plural",
+                    f"plural must preserve the capitalization of protected exact language {protected_text!r}",
+                )
+            )
+        migration = term.get("migration")
+        if isinstance(migration, str) and migration.strip():
+            issues.append(
+                Issue(
+                    f"$.terms[{term_index}].migration",
+                    f"migration cannot replace protected exact language {protected_text!r} while its status is protected",
+                )
+            )
     return issues
 
 
@@ -896,16 +1057,53 @@ def audit_semantic_issues(data: Mapping[str, Any]) -> list[Issue]:
     if isinstance(witness, Mapping):
         independence = witness.get("independence")
         maker_relation = witness.get("maker_relation")
-        if maker_relation == "same-maker" and independence != "self-reviewed-only":
-            issues.append(Issue("$.witness.independence", "same-maker review must disclose self-reviewed-only independence"))
+        if isinstance(independence, str) and independence.startswith("x-"):
+            issues.append(
+                Issue(
+                    "$.witness.independence",
+                    "custom independence values fail closed without a validated local maker-relation compatibility registry",
+                )
+            )
+        compatible_independence = {
+            "not-the-maker": {"different-instrument", "fresh-context", "different-method", "artifact-floor"},
+            "same-maker-different-method": {"different-method", "artifact-floor"},
+            "same-maker": {"self-reviewed-only"},
+        }
+        allowed = compatible_independence.get(maker_relation)
+        if allowed is not None and isinstance(independence, str) and not independence.startswith("x-") and independence not in allowed:
+            issues.append(
+                Issue(
+                    "$.witness.independence",
+                    f"independence {independence!r} is incompatible with maker_relation {maker_relation!r}",
+                )
+            )
     checks = data.get("checks", [])
     issues.extend(_unique_id_issues(checks, "$.checks"))
+    seen_tests: dict[str, int] = {}
+    for index, check in enumerate(checks if isinstance(checks, list) else []):
+        if not isinstance(check, Mapping):
+            continue
+        test_name = check.get("test")
+        if test_name not in BUILTIN_CONVERGENCE_TESTS:
+            continue
+        if test_name in seen_tests:
+            issues.append(
+                Issue(
+                    f"$.checks[{index}].test",
+                    f"duplicate built-in convergence test {test_name!r}; first accounted for at checks[{seen_tests[test_name]}]",
+                )
+            )
+        else:
+            seen_tests[test_name] = index
+    for missing in sorted(BUILTIN_CONVERGENCE_TESTS - set(seen_tests)):
+        issues.append(Issue("$.checks", f"missing built-in convergence test {missing!r}; record a result or an explicit not-testable omission"))
     allowed_grades = {
         "no-finding": {"pass"},
         "suspected": {"advisory", "human-verdict-required"},
         "confirmed": {"finding", "blocker"},
         "withdrawn": {"pass", "advisory"},
         "not-testable": {"not-testable"},
+        "not-applicable": {"not-applicable"},
     }
     confirming_classes = {"rendered-artifact", "interaction-execution", "implementation-trace", "constitution-mismatch"}
     visual_tests = {"logo-swap", "monochrome", "thumbnail", "component-library-residue", "copy-substitution", "exception", "distinctiveness-budget"}
@@ -926,6 +1124,27 @@ def audit_semantic_issues(data: Mapping[str, Any]) -> list[Issue]:
                 issues.append(Issue(f"$.checks[{index}].human_verdict", "human-verdict-required grade needs a pending or operator-decided verdict object"))
             if status == "not-testable" and "not-testable" not in classes:
                 issues.append(Issue(f"$.checks[{index}].evidence", "not-testable finding requires not-testable evidence"))
+            if status == "not-applicable" and "not-applicable" not in classes:
+                issues.append(Issue(f"$.checks[{index}].evidence", "not-applicable finding requires not-applicable evidence with a reason"))
+            if "not-applicable" in classes and (
+                status != "not-applicable"
+                or grade != "not-applicable"
+                or classes != {"not-applicable"}
+            ):
+                issues.append(Issue(f"$.checks[{index}].evidence", "not-applicable evidence requires an exclusively not-applicable finding status, grade, and evidence set"))
+            if "not-testable" in classes and (
+                status != "not-testable"
+                or grade != "not-testable"
+                or classes != {"not-testable"}
+            ):
+                issues.append(Issue(f"$.checks[{index}].evidence", "not-testable evidence requires an exclusively not-testable finding status, grade, and evidence set"))
+            if status == "not-applicable":
+                if check.get("decision_route") != "not-applicable":
+                    issues.append(Issue(f"$.checks[{index}].decision_route", "not-applicable finding requires decision_route: not-applicable"))
+                if check.get("remediation") is not None:
+                    issues.append(Issue(f"$.checks[{index}].remediation", "not-applicable finding requires remediation: null"))
+                if check.get("human_verdict") is not None:
+                    issues.append(Issue(f"$.checks[{index}].human_verdict", "not-applicable finding requires human_verdict: null"))
             if status in {"confirmed", "no-finding"} and not (classes & confirming_classes):
                 issues.append(Issue(f"$.checks[{index}].evidence", f"{status} requires artifact, execution, implementation, or constitution evidence"))
             if grade == "blocker" and not (classes & {"interaction-execution", "constitution-mismatch"}):
@@ -963,6 +1182,55 @@ def genealogy_semantic_issues(data: Mapping[str, Any]) -> list[Issue]:
     issues: list[Issue] = []
     for field in ("components", "default_debt", "exceptions", "pending_operator_decisions"):
         issues.extend(_unique_id_issues(data.get(field, []), f"$.{field}"))
+    for index, component in enumerate(data.get("components", [])):
+        if not isinstance(component, Mapping):
+            continue
+        for field in ("rejected_options", "lineage"):
+            issues.extend(_unique_id_issues(component.get(field, []), f"$.components[{index}].{field}"))
+    return issues
+
+
+def surface_constitution_semantic_issues(data: Mapping[str, Any]) -> list[Issue]:
+    decisions = data.get("operator_decisions", [])
+    issues = _unique_id_issues(decisions, "$.operator_decisions")
+    if not isinstance(decisions, list):
+        return issues
+    for decision_index, decision in enumerate(decisions):
+        if not isinstance(decision, Mapping):
+            continue
+        options = decision.get("options", [])
+        seen_options: dict[str, int] = {}
+        for option_index, option in enumerate(options if isinstance(options, list) else []):
+            if not isinstance(option, Mapping) or not isinstance(option.get("id"), str):
+                continue
+            option_id = option["id"]
+            if option_id in seen_options:
+                issues.append(
+                    Issue(
+                        f"$.operator_decisions[{decision_index}].options[{option_index}].id",
+                        f"duplicate option id {option_id!r}; first declared at options[{seen_options[option_id]}]",
+                    )
+                )
+            else:
+                seen_options[option_id] = option_index
+        recommendation = decision.get("machine_recommendation")
+        if isinstance(recommendation, Mapping):
+            option_id = recommendation.get("option_id")
+            if option_id not in seen_options:
+                issues.append(
+                    Issue(
+                        f"$.operator_decisions[{decision_index}].machine_recommendation.option_id",
+                        f"machine recommendation does not resolve to an option id: {option_id!r}",
+                    )
+                )
+        operator_choice = decision.get("operator_choice")
+        if operator_choice is not None and operator_choice not in seen_options:
+            issues.append(
+                Issue(
+                    f"$.operator_decisions[{decision_index}].operator_choice",
+                    f"operator choice does not resolve to an option id: {operator_choice!r}",
+                )
+            )
     return issues
 
 
@@ -988,8 +1256,35 @@ def state_semantic_issues(data: Mapping[str, Any]) -> list[Issue]:
                     issues.append(Issue(f"$.states[{index}].implementation.status", "a required state must be implemented before completion.status can be complete"))
                     continue
                 evidence = state.get("evidence", [])
-                if not any(isinstance(item, Mapping) and item.get("result") == "passed" for item in evidence):
-                    issues.append(Issue(f"$.states[{index}].evidence", "a required implemented state needs at least one passed evidence item before workflow completion"))
+                evidence_items = [item for item in evidence if isinstance(item, Mapping)]
+                nonpassing = [item for item in evidence_items if item.get("result") != "passed"]
+                if nonpassing:
+                    issues.append(Issue(f"$.states[{index}].evidence", "all required evidence must pass before workflow completion"))
+                bindings = state.get("test_bindings", [])
+                evidence_class_for_binding = {
+                    "acceptance_test": "acceptance_test",
+                    "component_story": "component_story",
+                    "visual_fixture": "visual_regression",
+                    "integration_test": "integration_test",
+                    "manual_review": "manual_review",
+                }
+                for binding_index, binding in enumerate(bindings if isinstance(bindings, list) else []):
+                    if not isinstance(binding, Mapping):
+                        continue
+                    expected_class = evidence_class_for_binding.get(binding.get("kind"))
+                    matched = any(
+                        item.get("class") == expected_class
+                        and item.get("ref") == binding.get("ref")
+                        and item.get("result") == "passed"
+                        for item in evidence_items
+                    )
+                    if not matched:
+                        issues.append(
+                            Issue(
+                                f"$.states[{index}].test_bindings[{binding_index}]",
+                                f"test binding {binding.get('ref')!r} needs matching passed evidence before workflow completion",
+                            )
+                        )
     return issues
 
 
@@ -1002,6 +1297,8 @@ def semantic_issues(
     kind = data.get("kind")
     if kind in {"execution-envelope", "delegated-child-contract"}:
         issues.extend(execution_semantic_issues(data, schema, source_path))
+    elif kind == "surface-constitution":
+        issues.extend(surface_constitution_semantic_issues(data))
     elif kind == "voice-constitution":
         issues.extend(voice_semantic_issues(data))
     elif kind == "surface-audit":
@@ -1045,7 +1342,7 @@ def _display_path(path: Path) -> str:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description="Validate KnowledgeCo YAML/JSON control files without rewriting them.")
+    parser = argparse.ArgumentParser(description="Validate Airworthiness YAML/JSON control files without rewriting them.")
     parser.add_argument("path", type=Path, help="Control file or directory to discover recursively")
     parser.add_argument("--strict", action="store_true", help="Fail YAML/JSON files with an unsupported or missing kind")
     parser.add_argument("--show-effective", action="store_true", help="Print the resolved controls for one valid execution envelope")

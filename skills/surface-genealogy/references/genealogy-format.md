@@ -1,6 +1,6 @@
 # Genealogy format
 
-Use the repository's established format when one exists. Otherwise create a YAML control file validated by `schemas/surface-genealogy.schema.json`.
+Use the repository's established format when one exists. Otherwise create the YAML control file below. In a full Airworthiness checkout, validate it with `schemas/surface-genealogy.schema.json` and `tools/validate_control_files.py`. A standalone skill-only install does not contain those shared assets, so use the format without claiming machine validation or copy the schema and validator from Airworthiness first.
 
 ## Record shape
 
@@ -85,4 +85,4 @@ sources:
 
 ## Lifecycle
 
-Keep stable entry IDs. Change `status` to `superseded`, `retired`, or `withdrawn` instead of deleting a still-useful decision. Add a lineage event that names the new artifact or entry when the relationship is not recoverable from current structure. Remove an entry only when its residue no longer prevents ambiguity.
+Keep stable entry IDs, including unique `rejected_options[].id` and `lineage[].id` values within each component. Change `status` to `superseded`, `retired`, or `withdrawn` instead of deleting a still-useful decision. Add a lineage event that names the new artifact or entry when the relationship is not recoverable from current structure. Remove an entry only when its residue no longer prevents ambiguity.

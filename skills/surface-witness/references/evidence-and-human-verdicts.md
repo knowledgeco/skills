@@ -1,5 +1,17 @@
 # Evidence and human verdicts
 
+## Witness compatibility
+
+`independence` and `maker_relation` describe one witness and must agree:
+
+| `maker_relation` | Allowed built-in `independence` values |
+|---|---|
+| `not-the-maker` | `different-instrument`, `fresh-context`, `different-method`, `artifact-floor` |
+| `same-maker-different-method` | `different-method`, `artifact-floor` |
+| `same-maker` | `self-reviewed-only` |
+
+`artifact-floor` is an evidence floor, not a claim that the witness is independent. It means the review measured the artifact instead of relying on the maker narrative; the accompanying `maker_relation` still discloses who held that instrument. Portable validation fails an `x-*` independence value closed; a repository that needs one must extend both the schema and semantic validator with an explicit maker-relation compatibility registry first.
+
 ## Independence ladder
 
 Prefer the strongest practical witness for the stakes:
@@ -21,6 +33,7 @@ Independence is a property of the review arrangement, not the model name. Two se
 - `suspected-convergence` — a diagnostic signal that still needs corroboration or judgment;
 - `human-verdict-required` — evidence can frame the question but cannot decide it;
 - `not-testable` — current artifacts or environment cannot support the claim.
+- `not-applicable` — the test does not govern this audited scope; the evidence observation records why.
 
 Record source and observation for every evidence item. “Looks generic” without an artifact location, comparison, or rule is not evidence.
 
@@ -33,12 +46,14 @@ Record source and observation for every evidence item. “Looks generic” witho
 | `confirmed` | `finding`, `blocker` |
 | `withdrawn` | `pass`, `advisory` |
 | `not-testable` | `not-testable` |
+| `not-applicable` | `not-applicable` |
 
 - A source trace cannot confirm rendered behavior by itself.
 - A screenshot cannot confirm an interaction path by itself.
 - A constitution mismatch requires both an artifact observation and the cited rule.
 - Suspected convergence cannot become `blocker` solely through model preference.
 - `not-testable` cannot become `pass` because no failure was seen.
+- `not-applicable` requires a non-empty reason, an exclusively `not-applicable` evidence set, `decision_route: not-applicable`, `remediation: null`, and `human_verdict: null`; it cannot substitute for a test that merely lacked inputs or coexist with a substantive finding.
 - A human verdict remains pending even when every machine check passes.
 - A confirmed finding needs rendered, interaction, implementation, or constitution evidence; suspicion alone cannot confirm it.
 - A withdrawal retains non-empty counterevidence, and a constitution mismatch cites at least one affected rule.

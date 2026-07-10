@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://knowledgeco.github.io/skills/schemas/surface-audit.schema.json",
-  "title": "KnowledgeCo Surface Audit",
+  "title": "Airworthiness Surface Audit",
   "description": "A re-runnable artifact-first audit that separates machine evidence from operator-owned perception and release verdicts.",
   "type": "object",
   "required": ["kind", "version", "audit_id", "subject", "witness", "checks", "operator_release_verdict"],
@@ -31,6 +31,20 @@
         "disclosure": {"type": "string", "minLength": 1},
         "limitations": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true}
       },
+      "allOf": [
+        {
+          "if": {"properties": {"maker_relation": {"const": "not-the-maker"}}, "required": ["maker_relation"]},
+          "then": {"properties": {"independence": {"enum": ["different-instrument", "fresh-context", "different-method", "artifact-floor"]}}}
+        },
+        {
+          "if": {"properties": {"maker_relation": {"const": "same-maker-different-method"}}, "required": ["maker_relation"]},
+          "then": {"properties": {"independence": {"enum": ["different-method", "artifact-floor"]}}}
+        },
+        {
+          "if": {"properties": {"maker_relation": {"const": "same-maker"}}, "required": ["maker_relation"]},
+          "then": {"properties": {"independence": {"const": "self-reviewed-only"}}}
+        }
+      ],
       "additionalProperties": false
     },
     "checks": {
@@ -58,7 +72,7 @@
       ]
     },
     "evidenceClass": {
-      "enum": ["rendered-artifact", "interaction-execution", "implementation-trace", "constitution-mismatch", "suspected-convergence", "human-verdict-required", "not-testable"]
+      "enum": ["rendered-artifact", "interaction-execution", "implementation-trace", "constitution-mismatch", "suspected-convergence", "human-verdict-required", "not-testable", "not-applicable"]
     },
     "evidence": {
       "type": "object",
@@ -74,8 +88,8 @@
       "type": "object",
       "required": ["status", "grade", "statement"],
       "properties": {
-        "status": {"enum": ["no-finding", "suspected", "confirmed", "withdrawn", "not-testable"]},
-        "grade": {"enum": ["pass", "advisory", "finding", "blocker", "human-verdict-required", "not-testable"]},
+        "status": {"enum": ["no-finding", "suspected", "confirmed", "withdrawn", "not-testable", "not-applicable"]},
+        "grade": {"enum": ["pass", "advisory", "finding", "blocker", "human-verdict-required", "not-testable", "not-applicable"]},
         "statement": {"type": ["string", "null"]},
         "withdrawal_reason": {"type": "string", "minLength": 1}
       },
@@ -99,6 +113,15 @@
         {
           "if": {"properties": {"status": {"const": "not-testable"}}, "required": ["status"]},
           "then": {"properties": {"grade": {"const": "not-testable"}}}
+        },
+        {
+          "if": {"properties": {"status": {"const": "not-applicable"}}, "required": ["status"]},
+          "then": {
+            "properties": {
+              "grade": {"const": "not-applicable"},
+              "statement": {"type": "string", "minLength": 1}
+            }
+          }
         }
       ],
       "additionalProperties": false

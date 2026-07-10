@@ -27,7 +27,7 @@ examples/surface/state-manifest-example.yaml
 
 ## Install
 
-Copy the complete `skills/statewright/` directory into a harness-specific or project-local skills directory. Harnesses that discover `SKILL.md` can load it directly. In another agent system, place the `SKILL.md` body in the always-loaded repository instructions or system prompt and retain the references beside it.
+Copy the complete `skills/statewright/` directory into a harness-specific or project-local skills directory. Harnesses that discover `SKILL.md` can load it directly. In another agent system, place the `SKILL.md` body in the always-loaded repository instructions or system prompt and retain the references beside it. This skill-only install includes the full behavioral format; optional machine validation additionally requires `schemas/state-manifest.schema.json`, `tools/validate_control_files.py`, and the root requirements from the Airworthiness repository.
 
 The behavioral contract is model-agnostic; automatic triggering is the only harness-specific feature.
 

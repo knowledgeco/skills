@@ -35,8 +35,8 @@ The shared schema and worked example live at `schemas/voice-constitution.schema.
 ## Install
 
 ```bash
-git clone https://github.com/knowledgeco/skills
-cp -R skills/skills/voicekeeper "${CODEX_HOME:-$HOME/.codex}/skills/voicekeeper"
+git clone https://github.com/knowledgeco/airworthiness
+cp -R airworthiness/skills/voicekeeper "${CODEX_HOME:-$HOME/.codex}/skills/voicekeeper"
 ```
 
 For Claude Code, copy the same folder to `~/.claude/skills/voicekeeper`. In Cursor, Windsurf, custom loops, or local models, load `SKILL.md` as a rule or prompt and make its references available. The repository artifacts—not the model vendor—carry continuity.

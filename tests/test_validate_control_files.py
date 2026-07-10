@@ -71,7 +71,7 @@ class ControlFileValidationTests(unittest.TestCase):
     def test_child_cannot_omit_parent_constraint_and_reintroduce_it_as_freedom(self) -> None:
         path = ROOT / "examples" / "execution" / "delegated-child-contract.yaml"
         data = validator.parse_control_file(path)
-        del data["inherited_nonnegotiables"]["data_loss"]
+        del data["inherited_nonnegotiables"]["deviation.data_loss"]
         data["local_freedom"]["data_loss"] = "adaptive"
         schema = self.schemas[validator.SCHEMA_BY_KIND["delegated-child-contract"]]
         issues = validator.semantic_issues(data, schema, path)
@@ -108,6 +108,15 @@ class ControlFileValidationTests(unittest.TestCase):
         effective, issues = validator.resolve_execution_envelope(data, schema)
         self.assertEqual({}, effective)
         self.assertTrue(any("every control family" in issue.message for issue in issues))
+
+    def test_custom_profile_must_materialize_every_portable_control(self) -> None:
+        data = validator.parse_control_file(ROOT / "examples" / "execution" / "production.yaml")
+        schema = self.schemas[validator.SCHEMA_BY_KIND["execution-envelope"]]
+        data["profile"] = "x-regulated-production"
+        del data["fidelity"]["data_schema"]
+        effective, issues = validator.resolve_execution_envelope(data, schema)
+        self.assertEqual({}, effective)
+        self.assertTrue(any("fidelity.data_schema" in issue.message for issue in issues))
 
     def test_pending_machine_root_overrides_merge_monotonically(self) -> None:
         data = validator.parse_control_file(ROOT / "examples" / "execution" / "production.yaml")
@@ -192,6 +201,44 @@ class ControlFileValidationTests(unittest.TestCase):
         messages = "\n".join(issue.message for issue in result.issues)
         self.assertIn("loosens inherited", messages)
 
+    def test_child_contract_must_carry_complete_parent_and_escalations(self) -> None:
+        path = ROOT / "examples" / "execution" / "delegated-child-contract.yaml"
+        data = validator.parse_control_file(path)
+        data["inherited_nonnegotiables"].pop("fidelity.data_schema", None)
+        data["escalate_on"] = ["x-ignore-parent-escalations"]
+        data["work_limit"]["scope"] = "repository"
+        schema = self.schemas[validator.SCHEMA_BY_KIND["delegated-child-contract"]]
+        issues = validator.semantic_issues(data, schema, path)
+        messages = "\n".join(issue.message for issue in issues)
+        self.assertIn("missing resolved parent constraint 'fidelity.data_schema'", messages)
+        self.assertIn("missing parent escalation", messages)
+        self.assertIn("broader than parent granularity.diff_scope", messages)
+
+    def test_child_file_boundaries_are_machine_verifiable(self) -> None:
+        path = ROOT / "examples" / "execution" / "delegated-child-contract.yaml"
+        data = validator.parse_control_file(path)
+        data["work_limit"]["files"] = "entire repository including migrations and public API"
+        data["work_limit"]["max_files"] = 9999
+        schema = self.schemas[validator.SCHEMA_BY_KIND["delegated-child-contract"]]
+        issues = validator.schema_issues(data, schema) + validator.semantic_issues(data, schema, path)
+        self.assertTrue(any("files" in issue.path or "file" in issue.message for issue in issues))
+
+        data = validator.parse_control_file(path)
+        data["work_limit"]["files"] = ["**/**"]
+        issues = validator.semantic_issues(data, schema, path)
+        self.assertTrue(any("repository-wide pattern" in issue.message for issue in issues))
+
+        data = validator.parse_control_file(path)
+        data["work_limit"]["files"] = ["./**/**"]
+        issues = validator.semantic_issues(data, schema, path)
+        self.assertTrue(any("repository-wide pattern" in issue.message for issue in issues))
+
+        data = validator.parse_control_file(path)
+        data["work_limit"]["scope"] = "one_file"
+        data["work_limit"]["files"] = ["src/**"]
+        issues = validator.semantic_issues(data, schema, path)
+        self.assertTrue(any("exactly one non-glob file" in issue.message for issue in issues))
+
     def test_unknown_fidelity_requires_documented_extension_prefix(self) -> None:
         invalid = self.result_for(ROOT / "tests" / "fixtures" / "invalid" / "unknown-fidelity.yaml")
         self.assertTrue(invalid.issues)
@@ -245,6 +292,18 @@ class ControlFileValidationTests(unittest.TestCase):
         schema = self.schemas[validator.SCHEMA_BY_KIND["surface-audit"]]
         self.assertTrue(validator.schema_issues(data, schema) or validator.audit_semantic_issues(data))
 
+    def test_surface_audit_witness_claims_are_compatible(self) -> None:
+        data = validator.parse_control_file(ROOT / "examples" / "surface" / "surface-audit-example.yaml")
+        schema = self.schemas[validator.SCHEMA_BY_KIND["surface-audit"]]
+        data["witness"]["independence"] = "different-instrument"
+        data["witness"]["maker_relation"] = "same-maker-different-method"
+        issues = validator.audit_semantic_issues(data)
+        self.assertTrue(any("incompatible" in issue.message for issue in issues))
+
+        data["witness"]["maker_relation"] = "same-maker"
+        data["witness"]["independence"] = "x-different-instrument"
+        self.assertTrue(validator.schema_issues(data, schema) or validator.audit_semantic_issues(data))
+
     def test_visual_and_interaction_checks_require_their_claimed_instrument(self) -> None:
         data = validator.parse_control_file(ROOT / "examples" / "surface" / "surface-audit-example.yaml")
         data["checks"][0]["evidence"] = [
@@ -280,6 +339,33 @@ class ControlFileValidationTests(unittest.TestCase):
         messages = "\n".join(issue.message for issue in issues)
         self.assertIn("must be implemented", messages)
 
+    def test_state_completion_requires_every_bound_check_to_pass(self) -> None:
+        data = validator.parse_control_file(ROOT / "examples" / "surface" / "state-manifest-example.yaml")
+        data["completion"] = {"status": "complete", "blocking_state_ids": []}
+        for state in data["states"]:
+            if state.get("applicability") != "required":
+                continue
+            state["implementation"]["status"] = "implemented"
+            binding = state["test_bindings"][0]
+            state["evidence"] = [
+                {
+                    "class": "code_trace",
+                    "ref": "src/unrelated.py",
+                    "result": "passed",
+                    "observed": "An unrelated implementation path exists.",
+                },
+                {
+                    "class": binding["kind"].replace("visual_fixture", "visual_regression"),
+                    "ref": binding["ref"],
+                    "result": "failed",
+                    "observed": "The bound check failed.",
+                },
+            ]
+        issues = validator.state_semantic_issues(data)
+        messages = "\n".join(issue.message for issue in issues)
+        self.assertIn("required evidence must pass", messages)
+        self.assertIn("test binding", messages)
+
     def test_state_blockers_must_resolve(self) -> None:
         data = validator.parse_control_file(ROOT / "examples" / "surface" / "state-manifest-example.yaml")
         data["completion"]["blocking_state_ids"].append("missing-state")
@@ -292,6 +378,16 @@ class ControlFileValidationTests(unittest.TestCase):
         issues = validator.genealogy_semantic_issues(data)
         self.assertTrue(any("duplicates" in issue.message for issue in issues))
 
+    def test_genealogy_nested_ids_are_unique_within_component(self) -> None:
+        data = validator.parse_control_file(ROOT / "examples" / "surface" / "genealogy-example.yaml")
+        component = data["components"][0]
+        component["rejected_options"].append(copy.deepcopy(component["rejected_options"][0]))
+        component["lineage"].append(copy.deepcopy(component["lineage"][0]))
+        issues = validator.genealogy_semantic_issues(data)
+        messages = "\n".join(issue.message for issue in issues)
+        self.assertIn("rejected_options", messages)
+        self.assertIn("lineage", messages)
+
     def test_voice_terms_cannot_fork_by_display_name(self) -> None:
         data = validator.parse_control_file(ROOT / "examples" / "surface" / "voice-constitution-example.yaml")
         duplicate = copy.deepcopy(data["terms"][0])
@@ -300,6 +396,115 @@ class ControlFileValidationTests(unittest.TestCase):
         data["terms"].append(duplicate)
         issues = validator.voice_semantic_issues(data)
         self.assertTrue(any("ignoring case" in issue.message for issue in issues))
+
+    def test_protected_language_and_canonical_term_mechanics_cannot_conflict(self) -> None:
+        data = validator.parse_control_file(ROOT / "examples" / "surface" / "voice-constitution-example.yaml")
+        term = data["terms"][0]
+        term["display"] = "field record"
+        term["capitalization"] = "sentence case"
+        term["plural"] = "field records"
+        term["migration"] = "Replace Field Record with observation."
+        issues = validator.voice_semantic_issues(data)
+        messages = "\n".join(issue.message for issue in issues)
+        self.assertIn("protected exact language", messages)
+        self.assertIn("capitalization", messages)
+        self.assertIn("plural", messages)
+        self.assertIn("migration", messages)
+
+        data = validator.parse_control_file(ROOT / "examples" / "surface" / "voice-constitution-example.yaml")
+        data["terms"][0]["display"] = "Observation"
+        issues = validator.voice_semantic_issues(data)
+        self.assertTrue(any("protected exact language" in issue.message for issue in issues))
+
+    def test_surface_decision_ids_and_option_references_are_valid(self) -> None:
+        data = validator.parse_control_file(ROOT / "examples" / "surface" / "field-tool.yaml")
+        decision = data["operator_decisions"][0]
+        duplicate = copy.deepcopy(decision)
+        duplicate["options"].append(copy.deepcopy(duplicate["options"][0]))
+        duplicate["machine_recommendation"]["option_id"] = "missing-option"
+        duplicate["status"] = "decided"
+        duplicate["operator_choice"] = "another-missing-option"
+        duplicate["decided_by"] = "operator"
+        data["operator_decisions"].append(duplicate)
+        issues = validator.surface_constitution_semantic_issues(data)
+        messages = "\n".join(issue.message for issue in issues)
+        self.assertIn("duplicates $.operator_decisions[0].id", messages)
+        self.assertIn("duplicate option id", messages)
+        self.assertIn("machine recommendation does not resolve", messages)
+        self.assertIn("operator choice does not resolve", messages)
+
+    def test_surface_audit_example_accounts_for_every_convergence_test(self) -> None:
+        data = validator.parse_control_file(ROOT / "examples" / "surface" / "surface-audit-example.yaml")
+        expected = {
+            "logo-swap",
+            "monochrome",
+            "thumbnail",
+            "component-library-residue",
+            "mobile-mutation",
+            "copy-substitution",
+            "state",
+            "exception",
+            "distinctiveness-budget",
+        }
+        self.assertEqual(expected, {check["test"] for check in data["checks"]})
+
+    def test_every_audit_accounts_for_each_builtin_test_once(self) -> None:
+        data = validator.parse_control_file(ROOT / "examples" / "surface" / "surface-audit-example.yaml")
+        data["checks"] = [check for check in data["checks"] if check["test"] != "monochrome"]
+        issues = validator.audit_semantic_issues(data)
+        self.assertTrue(any("missing built-in convergence test 'monochrome'" in issue.message for issue in issues))
+
+        data = validator.parse_control_file(ROOT / "examples" / "surface" / "surface-audit-example.yaml")
+        monochrome = next(check for check in data["checks"] if check["test"] == "monochrome")
+        monochrome["test"] = "thumbnail"
+        issues = validator.audit_semantic_issues(data)
+        messages = "\n".join(issue.message for issue in issues)
+        self.assertIn("duplicate built-in convergence test 'thumbnail'", messages)
+        self.assertIn("missing built-in convergence test 'monochrome'", messages)
+
+    def test_audit_can_record_an_inapplicable_builtin_test(self) -> None:
+        data = validator.parse_control_file(ROOT / "examples" / "surface" / "surface-audit-example.yaml")
+        check = next(check for check in data["checks"] if check["test"] == "exception")
+        check["evidence"] = [
+            {
+                "class": "not-applicable",
+                "source": "constitution-and-genealogy",
+                "observation": "This surface declares no intentional exceptions in the audited scope.",
+            }
+        ]
+        check["finding"] = {
+            "status": "not-applicable",
+            "grade": "not-applicable",
+            "statement": "The exception test does not apply because the audited scope declares no exceptions.",
+        }
+        schema = self.schemas[validator.SCHEMA_BY_KIND["surface-audit"]]
+        self.assertEqual([], validator.schema_issues(data, schema))
+        self.assertEqual([], validator.audit_semantic_issues(data))
+
+        check["finding"] = {
+            "status": "confirmed",
+            "grade": "finding",
+            "statement": "A substantive finding cannot be supported by omission evidence.",
+        }
+        issues = validator.audit_semantic_issues(data)
+        self.assertTrue(any("not-applicable evidence requires" in issue.message for issue in issues))
+        check["finding"] = {
+            "status": "not-applicable",
+            "grade": "not-applicable",
+            "statement": "The exception test does not apply because the audited scope declares no exceptions.",
+        }
+
+        check["decision_route"] = "machine-action"
+        check["remediation"] = "Add an exception."
+        check["human_verdict"] = {
+            "status": "pending",
+            "question": "Should this irrelevant test be acted on?",
+        }
+        issues = validator.audit_semantic_issues(data)
+        messages = "\n".join(issue.message for issue in issues)
+        self.assertIn("decision_route: not-applicable", messages)
+        self.assertIn("remediation: null", messages)
+        self.assertIn("human_verdict: null", messages)
 
 
 if __name__ == "__main__":

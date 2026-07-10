@@ -19,7 +19,7 @@ If yes, omit the note.
 
 ## Work in this order
 
-1. **Discover local authority.** Read the repository's surface constitution, component documentation, implementation, tests, history, and existing genealogy format. Preserve the local format when one exists. If none exists, use [genealogy-format.md](references/genealogy-format.md) and the shared schema.
+1. **Discover local authority.** Read the repository's surface constitution, component documentation, implementation, tests, history, and existing genealogy format. Preserve the local format when one exists. If none exists, use [genealogy-format.md](references/genealogy-format.md). When the Airworthiness repository assets are available, validate the portable form with its shared schema; a skill-only install still retains the complete behavioral format without claiming schema validation.
 2. **Separate evidence from intent.** Label implementation facts, documented rationale, inference, and unknown history distinctly. Never turn a plausible brand story into recovered history.
 3. **Assign identity load.** Classify each relevant component or pattern as `high`, `medium`, or `conventional_utility`. Concentrate preservation and review on high-identity areas; do not force custom treatment onto utility controls.
 4. **Record residue only.** Capture non-recoverable invariants, allowed variance, rejected options, lineage events, and decisions likely to be incorrectly "cleaned up." Use [genealogy-format.md](references/genealogy-format.md).

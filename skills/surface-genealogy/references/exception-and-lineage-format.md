@@ -55,7 +55,7 @@ Use events such as `introduced`, `modified`, `superseded`, `reinstated`, `audite
 3. Label each finding as recoverable fact, documented rationale, inference, or unknown.
 4. Promote an inconsistency to an intentional exception only when evidence supports intent.
 5. Record a high-identity conflict as unresolved when current artifacts disagree.
-6. Preserve rejected and superseded paths; mark withdrawals rather than erasing them.
+6. Preserve rejected and superseded paths; mark withdrawals rather than erasing them. Keep rejected-option and lineage-event IDs unique within their component so references remain unambiguous.
 7. Delete prose that only restates the current implementation.
 
 ## Conflict handling
