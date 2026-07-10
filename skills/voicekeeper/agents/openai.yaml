@@ -1,0 +1,4 @@
+interface:
+  display_name: "Voicekeeper"
+  short_description: "Preserve product voice and terminology across states"
+  default_prompt: "Use $voicekeeper to create or audit interface language against the product's voice constitution and term inventory."

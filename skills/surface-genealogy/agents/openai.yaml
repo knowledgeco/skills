@@ -1,0 +1,4 @@
+interface:
+  display_name: "Surface Genealogy"
+  short_description: "Preserve irreducible surface design lineage"
+  default_prompt: "Use $surface-genealogy to preserve only the irreducible lineage behind identity-bearing surface decisions."

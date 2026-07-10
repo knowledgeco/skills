@@ -1,0 +1,186 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://knowledgeco.github.io/skills/schemas/surface-audit.schema.json",
+  "title": "Airworthiness Surface Audit",
+  "description": "A re-runnable artifact-first audit that separates machine evidence from operator-owned perception and release verdicts.",
+  "type": "object",
+  "required": ["kind", "version", "audit_id", "subject", "witness", "checks", "operator_release_verdict"],
+  "properties": {
+    "kind": {"const": "surface-audit"},
+    "version": {"const": 1},
+    "audit_id": {"type": "string", "minLength": 1},
+    "subject": {
+      "type": "object",
+      "required": ["artifact", "implementation_ref", "constitution"],
+      "properties": {
+        "artifact": {"type": "string", "minLength": 1},
+        "implementation_ref": {"type": "string", "minLength": 1},
+        "constitution": {"type": "string", "minLength": 1},
+        "state_manifest": {"type": ["string", "null"]},
+        "genealogy": {"type": ["string", "null"]},
+        "acceptance_criteria": {"type": ["string", "null"]}
+      },
+      "additionalProperties": false
+    },
+    "witness": {
+      "type": "object",
+      "required": ["independence", "maker_relation", "disclosure", "limitations"],
+      "properties": {
+        "independence": {"$ref": "#/$defs/independence"},
+        "maker_relation": {"enum": ["not-the-maker", "same-maker-different-method", "same-maker"]},
+        "disclosure": {"type": "string", "minLength": 1},
+        "limitations": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true}
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"maker_relation": {"const": "not-the-maker"}}, "required": ["maker_relation"]},
+          "then": {"properties": {"independence": {"enum": ["different-instrument", "fresh-context", "different-method", "artifact-floor"]}}}
+        },
+        {
+          "if": {"properties": {"maker_relation": {"const": "same-maker-different-method"}}, "required": ["maker_relation"]},
+          "then": {"properties": {"independence": {"enum": ["different-method", "artifact-floor"]}}}
+        },
+        {
+          "if": {"properties": {"maker_relation": {"const": "same-maker"}}, "required": ["maker_relation"]},
+          "then": {"properties": {"independence": {"const": "self-reviewed-only"}}}
+        }
+      ],
+      "additionalProperties": false
+    },
+    "checks": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"$ref": "#/$defs/check"}
+    },
+    "operator_release_verdict": {"$ref": "#/$defs/humanVerdict"},
+    "machine_summary": {"type": "string"}
+  },
+  "patternProperties": {"^x-[a-z0-9][a-z0-9-]*$": true},
+  "additionalProperties": false,
+  "$defs": {
+    "extensionToken": {"type": "string", "pattern": "^x-[a-z0-9][a-z0-9-]*$"},
+    "independence": {
+      "anyOf": [
+        {"enum": ["different-instrument", "fresh-context", "different-method", "artifact-floor", "self-reviewed-only"]},
+        {"$ref": "#/$defs/extensionToken"}
+      ]
+    },
+    "testName": {
+      "anyOf": [
+        {"enum": ["logo-swap", "monochrome", "thumbnail", "component-library-residue", "mobile-mutation", "copy-substitution", "state", "exception", "distinctiveness-budget"]},
+        {"$ref": "#/$defs/extensionToken"}
+      ]
+    },
+    "evidenceClass": {
+      "enum": ["rendered-artifact", "interaction-execution", "implementation-trace", "constitution-mismatch", "suspected-convergence", "human-verdict-required", "not-testable", "not-applicable"]
+    },
+    "evidence": {
+      "type": "object",
+      "required": ["class", "source", "observation"],
+      "properties": {
+        "class": {"$ref": "#/$defs/evidenceClass"},
+        "source": {"type": "string", "minLength": 1},
+        "observation": {"type": "string", "minLength": 1}
+      },
+      "additionalProperties": false
+    },
+    "finding": {
+      "type": "object",
+      "required": ["status", "grade", "statement"],
+      "properties": {
+        "status": {"enum": ["no-finding", "suspected", "confirmed", "withdrawn", "not-testable", "not-applicable"]},
+        "grade": {"enum": ["pass", "advisory", "finding", "blocker", "human-verdict-required", "not-testable", "not-applicable"]},
+        "statement": {"type": ["string", "null"]},
+        "withdrawal_reason": {"type": "string", "minLength": 1}
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"status": {"const": "withdrawn"}}, "required": ["status"]},
+          "then": {"required": ["withdrawal_reason"], "properties": {"grade": {"enum": ["pass", "advisory"]}}}
+        },
+        {
+          "if": {"properties": {"status": {"const": "no-finding"}}, "required": ["status"]},
+          "then": {"properties": {"grade": {"const": "pass"}}}
+        },
+        {
+          "if": {"properties": {"status": {"const": "suspected"}}, "required": ["status"]},
+          "then": {"properties": {"grade": {"enum": ["advisory", "human-verdict-required"]}}}
+        },
+        {
+          "if": {"properties": {"status": {"const": "confirmed"}}, "required": ["status"]},
+          "then": {"properties": {"grade": {"enum": ["finding", "blocker"]}}}
+        },
+        {
+          "if": {"properties": {"status": {"const": "not-testable"}}, "required": ["status"]},
+          "then": {"properties": {"grade": {"const": "not-testable"}}}
+        },
+        {
+          "if": {"properties": {"status": {"const": "not-applicable"}}, "required": ["status"]},
+          "then": {
+            "properties": {
+              "grade": {"const": "not-applicable"},
+              "statement": {"type": "string", "minLength": 1}
+            }
+          }
+        }
+      ],
+      "additionalProperties": false
+    },
+    "humanVerdict": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["status", "question"],
+          "properties": {
+            "status": {"const": "pending"},
+            "question": {"type": "string", "minLength": 1},
+            "evidence_refs": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+            "model_recommendation": {
+              "type": ["object", "null"],
+              "properties": {
+                "value": {"type": "string", "minLength": 1},
+                "confidence": {"enum": ["low", "moderate", "high"]},
+                "tradeoff": {"type": "string", "minLength": 1}
+              },
+              "required": ["value", "confidence", "tradeoff"],
+              "additionalProperties": false
+            },
+            "operator_choice": {"type": "null"},
+            "operator_reason": {"type": "null"}
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": ["status", "question", "decided_by", "value"],
+          "properties": {
+            "status": {"const": "decided"},
+            "question": {"type": "string", "minLength": 1},
+            "decided_by": {"const": "operator"},
+            "value": {"type": "string", "minLength": 1},
+            "reason": {"type": ["string", "null"]}
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "check": {
+      "type": "object",
+      "required": ["id", "test", "input_artifact", "method", "evidence", "finding", "affected_rules", "counterevidence", "remediation", "decision_route", "human_verdict"],
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "test": {"$ref": "#/$defs/testName"},
+        "input_artifact": {"type": "string", "minLength": 1},
+        "method": {"type": "string", "minLength": 1},
+        "evidence": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/evidence"}},
+        "finding": {"$ref": "#/$defs/finding"},
+        "affected_rules": {"type": "array", "items": {"type": "string", "minLength": 1, "pattern": "\\S"}, "uniqueItems": true},
+        "counterevidence": {"type": "array", "items": {"type": "string", "minLength": 1, "pattern": "\\S"}, "uniqueItems": true},
+        "remediation": {"type": ["string", "null"]},
+        "decision_route": {"enum": ["machine-action", "operator-decision", "not-applicable"]},
+        "human_verdict": {"anyOf": [{"$ref": "#/$defs/humanVerdict"}, {"type": "null"}]}
+      },
+      "additionalProperties": false
+    }
+  }
+}

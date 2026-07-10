@@ -1,0 +1,11 @@
+kind: execution-envelope
+version: 1
+profile: prototype
+authority:
+  origin: repository
+  status: active
+zones:
+  - name: malformed-safety-zone
+    match: "/src/**"
+    autonomy:
+      execution: prohibited

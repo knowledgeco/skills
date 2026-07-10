@@ -1,0 +1,13 @@
+kind: execution-envelope
+version: 1
+profile: production
+authority:
+  origin: operator
+  status: active
+x-context: "Validation fixture for a documented top-level extension."
+operator_decisions:
+  data_retention_boundary:
+    source: operator
+    status: pending
+    decision: null
+    requested_for: "Choose the approved retention boundary before destructive migration work."

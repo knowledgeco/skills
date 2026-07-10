@@ -1,0 +1,83 @@
+kind: delegated-child-contract
+version: 1
+authority:
+  origin: parent
+  status: active
+objective: Implement offline queue replay for the field notebook sync subsystem.
+parent_envelope:
+  ref: zoned-example.yaml
+  context:
+    component: sync
+    workflow: offline-replay
+    domain: field-data
+x-parent-task-id: sync-offline-replay
+
+inherited_nonnegotiables:
+  autonomy.execution: high
+  autonomy.commits: allowed
+  autonomy.publication: prohibited
+  autonomy.stop_at: escalation
+  fidelity.product_behavior: exact
+  fidelity.public_api: bounded
+  fidelity.data_schema: bounded
+  fidelity.architecture: adaptive
+  fidelity.implementation: adaptive
+  fidelity.visual_design: bounded_interpretation
+  fidelity.operator_language: preserve
+  fidelity.compatibility: bounded
+  fidelity.performance: bounded
+  fidelity.process: bounded
+  fidelity.product_workflow: bounded
+  granularity.planning: feature_to_acceptance_criterion
+  granularity.execution_batch: one_acceptance_criterion
+  granularity.diff_scope: component
+  granularity.commit_unit: independently_reversible
+  granularity.checkpoint: each_batch
+  granularity.verification_resolution: targeted
+  granularity.operator_update: material_change_only
+  granularity.subagent_task: one_acceptance_criterion
+  deviation.adjacent_refactors: local_only
+  deviation.new_dependencies: approval_required
+  deviation.scope_expansion: approval_required
+  deviation.requirement_reinterpretation: bounded
+  deviation.destructive_changes: approval_required
+  deviation.data_loss: prohibited
+  evidence.normal_change:
+    - executed
+    - targeted_test
+  evidence.bug_fix: failing_test_then_passing_test
+  evidence.architecture_change: adr_and_tests
+  evidence.security_change: independent_review
+  evidence.migration: forward_and_rollback_rehearsal
+  evidence.release: cross_instrument_preflight
+
+tightened_constraints:
+  public_api: unchanged
+
+local_freedom:
+  internal_data_structure: adaptive
+  helper_layout: adaptive
+
+work_limit:
+  files:
+    - src/sync/**
+  scope: component
+  completion_unit: one_acceptance_criterion
+
+required_return:
+  - changed_artifacts
+  - verification_evidence
+  - deviations
+  - unresolved_assumptions
+  - confidence
+
+escalate_on:
+  - acceptance_criterion_failure
+  - destructive_migration
+  - fidelity_conflict
+  - irreversible_external_action
+  - new_dependency
+  - public_api_change
+  - scope_expansion
+  - security_boundary_change
+  - data_loss_risk

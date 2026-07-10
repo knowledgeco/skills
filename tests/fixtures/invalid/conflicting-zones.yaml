@@ -1,0 +1,15 @@
+kind: execution-envelope
+version: 1
+profile: prototype
+authority:
+  origin: repository
+  status: active
+zones:
+  - name: first-custom-policy
+    match: "src/shared/**"
+    fidelity:
+      product_behavior: x-policy-alpha
+  - name: second-custom-policy
+    match: "src/shared/**"
+    fidelity:
+      product_behavior: x-policy-beta

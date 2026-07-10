@@ -1,0 +1,15 @@
+kind: execution-envelope
+version: 1
+profile: prototype
+authority:
+  origin: repository
+  status: active
+zones:
+  - name: broad-source-zone
+    match: "src/**"
+    autonomy:
+      stop_at: checkpoint
+  - name: public-api-zone
+    match: "src/public-api/**"
+    autonomy:
+      stop_at: escalation

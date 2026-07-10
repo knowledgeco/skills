@@ -1,0 +1,15 @@
+kind: execution-envelope
+version: 1
+profile: prototype
+authority:
+  origin: repository
+  status: active
+zones:
+  - name: repeated-name
+    match: "src/first/**"
+    fidelity:
+      product_behavior: exact
+  - name: repeated-name
+    match: "src/second/**"
+    fidelity:
+      public_api: locked

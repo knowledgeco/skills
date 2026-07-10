@@ -1,0 +1,888 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://knowledgeco.github.io/skills/schemas/state-manifest.schema.json",
+  "title": "Airworthiness State Manifest",
+  "description": "A framework-independent matrix for real workflow states, recovery, evidence, accessibility, and responsive behavior.",
+  "$comment": "Semantic validation must also enforce unique state IDs, valid blocker references, and consistency between a completion claim and every required state's implementation and evidence.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "version",
+    "workflow",
+    "completion",
+    "states"
+  ],
+  "properties": {
+    "kind": {
+      "const": "state-manifest",
+      "description": "Routes this control file to the state manifest schema."
+    },
+    "version": {
+      "const": 1,
+      "description": "Format version."
+    },
+    "workflow": {
+      "$ref": "#/$defs/workflow"
+    },
+    "completion": {
+      "$ref": "#/$defs/completion"
+    },
+    "states": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/stateEntry"
+      },
+      "description": "Relevant states plus any expected states explicitly marked not applicable or unknown. Stable IDs must be unique; semantic validation checks this."
+    }
+  },
+  "$defs": {
+    "workflow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "scope",
+        "success_condition"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "name": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "scope": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "success_condition": {
+          "$ref": "#/$defs/nonEmptyString"
+        }
+      }
+    },
+    "completion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "blocking_state_ids"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "complete",
+            "incomplete",
+            "unknown",
+            "not_claimed"
+          ]
+        },
+        "blocking_state_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "uniqueItems": true
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "complete"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "properties": {
+              "blocking_state_ids": {
+                "maxItems": 0
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "incomplete"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "properties": {
+              "blocking_state_ids": {
+                "minItems": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    "stateEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "state",
+        "custom_state",
+        "applicability",
+        "applicability_reason",
+        "implementation",
+        "human_verdict"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "state": {
+          "enum": [
+            "first_run",
+            "empty",
+            "loading",
+            "partial_data",
+            "stale_data",
+            "syncing",
+            "offline",
+            "degraded_service",
+            "permission_denied",
+            "authentication_expired",
+            "validation_failure",
+            "recoverable_error",
+            "terminal_error",
+            "interrupted_operation",
+            "conflict",
+            "success",
+            "undo_window",
+            "resumed_work",
+            "custom"
+          ]
+        },
+        "custom_state": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "A locally owned state name when state is custom; otherwise null."
+        },
+        "applicability": {
+          "enum": [
+            "required",
+            "not_applicable",
+            "unknown"
+          ]
+        },
+        "applicability_reason": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "implementation": {
+          "$ref": "#/$defs/implementation"
+        },
+        "trigger": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "user_visible_condition": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "data": {
+          "$ref": "#/$defs/dataBehavior"
+        },
+        "actions": {
+          "$ref": "#/$defs/actions"
+        },
+        "recovery": {
+          "$ref": "#/$defs/recovery"
+        },
+        "evidence": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/evidence"
+          }
+        },
+        "human_verdict": {
+          "$ref": "#/$defs/humanVerdict"
+        },
+        "accessibility": {
+          "$ref": "#/$defs/accessibility"
+        },
+        "responsive": {
+          "$ref": "#/$defs/responsive"
+        },
+        "copy_source": {
+          "$ref": "#/$defs/copySource"
+        },
+        "test_bindings": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/testBinding"
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "const": "custom"
+              }
+            },
+            "required": [
+              "state"
+            ]
+          },
+          "then": {
+            "properties": {
+              "custom_state": {
+                "$ref": "#/$defs/nonEmptyString"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "custom_state": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "applicability": {
+                "const": "required"
+              }
+            },
+            "required": [
+              "applicability"
+            ]
+          },
+          "then": {
+            "required": [
+              "trigger",
+              "user_visible_condition",
+              "data",
+              "actions",
+              "recovery",
+              "evidence",
+              "accessibility",
+              "responsive",
+              "copy_source",
+              "test_bindings"
+            ],
+            "properties": {
+              "implementation": {
+                "properties": {
+                  "status": {
+                    "enum": [
+                      "implemented",
+                      "partial",
+                      "planned",
+                      "missing",
+                      "unknown"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "applicability": {
+                "const": "not_applicable"
+              }
+            },
+            "required": [
+              "applicability"
+            ]
+          },
+          "then": {
+            "properties": {
+              "implementation": {
+                "properties": {
+                  "status": {
+                    "const": "not_applicable"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "applicability": {
+                "const": "unknown"
+              }
+            },
+            "required": [
+              "applicability"
+            ]
+          },
+          "then": {
+            "properties": {
+              "implementation": {
+                "properties": {
+                  "status": {
+                    "const": "unknown"
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "implementation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "artifacts"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "implemented",
+            "partial",
+            "planned",
+            "missing",
+            "unknown",
+            "not_applicable"
+          ]
+        },
+        "artifacts": {
+          "$ref": "#/$defs/stringArray"
+        }
+      }
+    },
+    "dataBehavior": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "condition",
+        "preserved",
+        "unavailable",
+        "risk"
+      ],
+      "properties": {
+        "condition": {
+          "enum": [
+            "missing",
+            "empty",
+            "partial",
+            "stale",
+            "failed",
+            "current",
+            "none",
+            "unknown"
+          ],
+          "description": "Separates absent required data, valid zero data, incomplete data, stale data, failed retrieval, current data, no-data workflows, and unknown conditions."
+        },
+        "preserved": {
+          "$ref": "#/$defs/stringArray"
+        },
+        "unavailable": {
+          "$ref": "#/$defs/stringArray"
+        },
+        "risk": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "actions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "available",
+        "blocked"
+      ],
+      "properties": {
+        "available": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/availableAction"
+          }
+        },
+        "blocked": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/blockedAction"
+          }
+        }
+      }
+    },
+    "availableAction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "label_source",
+        "effect"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "label_source": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "effect": {
+          "$ref": "#/$defs/nonEmptyString"
+        }
+      }
+    },
+    "blockedAction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "explanation",
+        "explained_before_attempt"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "explanation": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "explained_before_attempt": {
+          "type": "boolean"
+        }
+      }
+    },
+    "recovery": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "actions",
+        "success_condition",
+        "preserves_input"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "automatic",
+            "user_action",
+            "retry",
+            "resume",
+            "re_authenticate",
+            "resolve_conflict",
+            "support",
+            "none_terminal",
+            "pending"
+          ]
+        },
+        "actions": {
+          "$ref": "#/$defs/stringArray"
+        },
+        "success_condition": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "preserves_input": {
+          "oneOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "const": "unknown"
+            }
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "enum": [
+                  "automatic",
+                  "user_action",
+                  "retry",
+                  "resume",
+                  "re_authenticate",
+                  "resolve_conflict",
+                  "support"
+                ]
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "actions": {
+                "minItems": 1
+              },
+              "success_condition": {
+                "$ref": "#/$defs/nonEmptyString"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "class",
+        "ref",
+        "result",
+        "observed"
+      ],
+      "properties": {
+        "class": {
+          "enum": [
+            "acceptance_test",
+            "component_story",
+            "visual_regression",
+            "integration_test",
+            "manual_review",
+            "interaction_execution",
+            "code_trace",
+            "not_run"
+          ]
+        },
+        "ref": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "result": {
+          "enum": [
+            "passed",
+            "failed",
+            "not_run",
+            "not_applicable",
+            "unknown"
+          ]
+        },
+        "observed": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "result": {
+                "enum": [
+                  "passed",
+                  "failed"
+                ]
+              }
+            },
+            "required": [
+              "result"
+            ]
+          },
+          "then": {
+            "properties": {
+              "observed": {
+                "$ref": "#/$defs/nonEmptyString"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "class": {
+                "const": "not_run"
+              }
+            },
+            "required": [
+              "class"
+            ]
+          },
+          "then": {
+            "properties": {
+              "result": {
+                "const": "not_run"
+              },
+              "observed": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "humanVerdict": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status",
+            "question",
+            "verdict",
+            "rationale",
+            "recorded_by"
+          ],
+          "properties": {
+            "status": {
+              "const": "pending"
+            },
+            "question": {
+              "$ref": "#/$defs/nonEmptyString"
+            },
+            "verdict": {
+              "type": "null"
+            },
+            "rationale": {
+              "type": "null"
+            },
+            "recorded_by": {
+              "type": "null"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status",
+            "question",
+            "verdict",
+            "rationale",
+            "recorded_by"
+          ],
+          "properties": {
+            "status": {
+              "const": "not_required"
+            },
+            "question": {
+              "type": "null"
+            },
+            "verdict": {
+              "type": "null"
+            },
+            "rationale": {
+              "type": "null"
+            },
+            "recorded_by": {
+              "type": "null"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status",
+            "question",
+            "verdict",
+            "rationale",
+            "recorded_by"
+          ],
+          "properties": {
+            "status": {
+              "const": "recorded"
+            },
+            "question": {
+              "$ref": "#/$defs/nonEmptyString"
+            },
+            "verdict": {
+              "$ref": "#/$defs/nonEmptyString"
+            },
+            "rationale": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "recorded_by": {
+              "const": "operator"
+            }
+          }
+        }
+      ]
+    },
+    "accessibility": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "focus",
+        "announcement",
+        "keyboard",
+        "reduced_motion",
+        "non_color_signal",
+        "contrast"
+      ],
+      "properties": {
+        "focus": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "announcement": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "keyboard": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "reduced_motion": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "non_color_signal": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "contrast": {
+          "$ref": "#/$defs/nonEmptyString"
+        }
+      }
+    },
+    "responsive": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "narrow_screen_transformation",
+        "information_priority",
+        "recovery_action_location",
+        "preserved_elements"
+      ],
+      "properties": {
+        "narrow_screen_transformation": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "information_priority": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "recovery_action_location": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "preserved_elements": {
+          "$ref": "#/$defs/stringArray"
+        }
+      }
+    },
+    "copySource": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "ref"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "canonical_inventory",
+            "component_local",
+            "platform_exact",
+            "pending"
+          ]
+        },
+        "ref": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "pending"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "ref": {
+                "type": "null"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "ref": {
+                "$ref": "#/$defs/nonEmptyString"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "testBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "ref",
+        "covers"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "acceptance_test",
+            "component_story",
+            "visual_fixture",
+            "integration_test",
+            "manual_review"
+          ]
+        },
+        "ref": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "covers": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "trigger",
+              "render",
+              "recovery",
+              "data_preservation",
+              "accessibility",
+              "responsive",
+              "copy"
+            ]
+          }
+        }
+      }
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[a-z0-9][a-z0-9._-]*$"
+    },
+    "nonEmptyString": {
+      "type": "string",
+      "minLength": 1
+    },
+    "stringArray": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/nonEmptyString"
+      },
+      "uniqueItems": true
+    }
+  }
+}

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Specimen First"
+  short_description: "Explore identity before system extraction"
+  default_prompt: "Use $specimen-first to compare materially divergent high-pressure specimens before extracting a design system."

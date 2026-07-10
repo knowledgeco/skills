@@ -1,0 +1,257 @@
+kind: surface-constitution
+version: 1
+constitution_id: signal-operations-instrument
+
+authority:
+  status: machine_proposed
+  operator_confirmation: null
+
+identity:
+  posture: "A calm signal-analysis instrument, not a friendly SaaS assistant"
+  audience_relationship: "Treat operators as capable investigators who need traceable evidence under time pressure"
+  metaphors:
+    - "instrument panel"
+    - "event ledger"
+  tensions:
+    - "dense but not crowded"
+    - "precise but not sterile"
+    - "quiet until consequence requires interruption"
+  anti_goals:
+    - "generic dashboard of interchangeable summary cards"
+    - "chat-first control of consequential operations"
+  signature_traits:
+    - "persistent leading-edge status language in every event row"
+    - "stable comparison columns across live and historical views"
+    - "command outcomes remain attached to their originating evidence"
+  rejected_generic_patterns:
+    - "rounded cards containing every region"
+    - "decorative gradients without signal meaning"
+    - "success toasts that disappear without an audit trace"
+
+visual_grammar:
+  typography_hierarchy: "Compact sans-serif task text with monospaced identifiers and measurements; hierarchy comes from weight and alignment before scale"
+  geometry: "Orthogonal regions and continuous row bands preserve instrument alignment"
+  radius_policy: "Square primary work surfaces; small radii only on transient selectors and tags"
+  color_strategy: "Near-neutral field with semantic color reserved for measured state and severity"
+  accent_limits: "One accent may mark current focus; severity colors never decorate inactive chrome"
+  depth_strategy: "Use planar separation and occlusion only for temporary overlays"
+  borders_and_shadows: "Hairline rules group measurements; shadows are limited to lifted menus"
+  icon_posture: "Geometric, single-weight icons paired with labels for consequential actions"
+  spacing_rhythm: "Tight row rhythm inside evidence regions and larger breaks only between task phases"
+  density: "High density in the primary workspace; moderate density in configuration and help"
+  data_display_posture: "Stable axes, explicit units, visible missing values, and no ornamental charts"
+  prohibited_uses:
+    - "color as the only state signal"
+    - "variable row geometry on selection"
+    - "unlabeled icons for destructive commands"
+
+interaction_grammar:
+  motion_principles:
+    - "Motion must explain a causal change, location change, or reveal"
+    - "Live data updates must not steal focus or move the operator's target"
+  causal_transitions:
+    - "Expanding an event preserves its row position and reveals evidence inline"
+    - "Changing time range maintains the selected signal when it remains available"
+  timing_ranges:
+    - interaction: "focus and selection feedback"
+      range: "immediate to 100ms"
+      reason: "Instrument input must feel directly coupled"
+    - interaction: "panel reveal"
+      range: "120ms to 220ms"
+      reason: "Enough continuity to explain origin without delaying analysis"
+  disclosure_behavior: "Progress from status to evidence to raw trace without replacing the current context"
+  navigation_behavior: "Workspace selection persists across queue, timeline, and detail regions"
+  interruption_behavior: "Only safety, data-loss, and connection-integrity events may interrupt; other changes enter the event rail"
+  undo_confirmation_policy: "Prefer reversible commands; require explicit confirmation when an external operation cannot be undone"
+  background_processing_feedback: "Attach progress, elapsed time, and cancellation state to the originating command"
+  prohibited_motion:
+    - "ambient pulsing on healthy live data"
+    - "layout shifts caused by incoming rows"
+    - "celebratory success animation"
+
+content_grammar:
+  voice_posture: "Terse, factual, and operational"
+  warmth: "Respectful through clarity rather than reassurance"
+  technical_depth: "Use domain terms when they reduce ambiguity; expose definitions on demand"
+  humor: "None in operations, errors, or safety states"
+  anthropomorphism: "The system reports actions and limits; it does not claim feelings or intent"
+  naming: "Name signals, sources, rules, and commands consistently with the event model"
+  labels: "Use concrete nouns and verbs; include units in measurement labels"
+  errors: "State what failed, what evidence remains valid, and the next recovery action"
+  empty_states: "Distinguish no matching events from no connection and from an unconfigured source"
+  confirmations: "Name the command, scope, and irreversible consequence"
+  onboarding: "Begin with one instrument path from source to signal to evidence"
+  prohibited_rhetorical_habits:
+    - "Oops or Uh-oh"
+    - "Everything looks great"
+    - "magic or effortless claims"
+
+state_grammar:
+  empty:
+    status: specified
+    behavior: "Keep the query and axes visible; state whether no events match or no source is configured"
+    identity_cue: "The evidence grid remains structurally present"
+  loading:
+    status: specified
+    behavior: "Preserve row and chart geometry while showing bounded acquisition progress"
+    identity_cue: "Progress appears in the same leading status rail used by live events"
+  partial:
+    status: specified
+    behavior: "Render available sources and mark absent intervals at their exact positions"
+    identity_cue: "Missing evidence is a first-class mark, never a smoothed gap"
+  stale:
+    status: specified
+    behavior: "Freeze the last sample, show its age, and separate it from current observations"
+    identity_cue: "Time integrity stays visible beside every affected measurement"
+  offline:
+    status: specified
+    behavior: "Keep cached evidence navigable and disable commands that require a live link"
+    identity_cue: "A persistent connection rail names offline scope without obscuring data"
+  permission_denied:
+    status: specified
+    behavior: "Show the blocked source or command and retain all evidence the operator may still inspect"
+    identity_cue: "Access limits appear as scoped status, not a blank replacement page"
+  validation_failure:
+    status: specified
+    behavior: "Keep the command draft, mark exact invalid parameters, and show accepted ranges"
+    identity_cue: "Validation attaches to the parameter ledger"
+  recoverable_error:
+    status: specified
+    behavior: "Preserve inputs and evidence, expose retry and diagnostic detail, and state automatic retry behavior"
+    identity_cue: "Recovery remains part of the command trace"
+  terminal_error:
+    status: specified
+    behavior: "Stop the affected operation, preserve its trace, and route to a named escalation path"
+    identity_cue: "The terminal boundary is explicit and durable in the event ledger"
+  success:
+    status: specified
+    behavior: "Record completion at the command origin with resulting state and timestamp"
+    identity_cue: "Success is evidence, not celebration"
+  interruption:
+    status: specified
+    behavior: "Suspend only the affected command and retain the operator's place in unrelated analysis"
+    identity_cue: "Interruption scope is visible before any action is requested"
+  degraded_operation:
+    status: specified
+    behavior: "Name unavailable capabilities, preserve safe read-only analysis, and show the next integrity check"
+    identity_cue: "Degradation is expressed through capability status rather than global dimming"
+
+responsive_grammar:
+  what_compresses:
+    - "Secondary metadata collapses to one aligned line before primary measurements compress"
+  what_reorders:
+    - "The selected event detail follows the queue on narrow screens while command status remains first"
+  sequential_transformations:
+    - "Parallel queue, timeline, and detail become queue then focused evidence then command sequence"
+  drawer_transformations:
+    - "Rare filters move into a labeled drawer; active filter count remains visible"
+  dense_information:
+    - "Rows retain leading status and primary value; secondary columns become an expandable evidence strip"
+  table_transformations:
+    - "Wide comparison tables become fixed-label record sheets with source-to-source paging"
+  persistent_elements:
+    - "Connection integrity, selected signal, and active command state"
+  never_disappear:
+    - "Measurement units, stale age, destructive-command scope, and recovery action"
+
+fidelity:
+  information_architecture: locked
+  primary_workflow: locked
+  brand_posture: bounded
+  typography: bounded
+  layout_composition: bounded
+  component_geometry: interpretive
+  microinteraction: bounded
+  copy: locked
+  responsive_transformation: locked
+  decorative_detail: experimental
+
+granularity:
+  macro:
+    autonomy: operator_directed
+    review_unit: "one workspace composition"
+    scope_note: "Navigation and evidence hierarchy change only at an explicit direction review"
+  meso:
+    autonomy: bounded
+    review_unit: "one component family across live, stale, and error states"
+  micro:
+    autonomy: adaptive
+    review_unit: "one interaction cluster with keyboard and reduced-motion evidence"
+
+references:
+  - id: laboratory-instrument-panels
+    label: "Locally documented laboratory instrument panels"
+    role: reference
+    authority: local_document
+    problem_addressed: "Maintain scan alignment under dense measurement load"
+    attributes_to_borrow:
+      - "stable measurement columns"
+      - "units attached to values"
+    attributes_to_reject:
+      - "hardware-specific control labels"
+      - "fixed-width assumptions that prevent narrow transformation"
+    transferable_principles:
+      - "A value is easier to compare when its position and unit remain stable"
+    non_transferable_structure:
+      - "Physical panel topology and device-specific workflow"
+  - id: generic-saas-dashboard
+    label: "Generic summary-card dashboard"
+    role: anti_reference
+    authority: machine_proposed
+    problem_addressed: "Suppress card fragmentation and decorative status color"
+    attributes_to_borrow: []
+    attributes_to_reject:
+      - "one rounded card per metric"
+      - "oversized totals detached from evidence"
+    transferable_principles: []
+    non_transferable_structure:
+      - "Marketing-oriented overview hierarchy"
+
+synthesis_target:
+  statement: "A traceable signal instrument whose structure survives dense data, degraded links, and narrow screens"
+  combine:
+    - "stable measurement geometry from instrument practice"
+    - "product-owned event and command trace"
+  avoid:
+    - "physical-panel imitation"
+    - "generic dashboard silhouette"
+
+distinctiveness_budget:
+  budget_rule: "Concentrate identity in the live evidence workspace, command trace, and status language"
+  allocations:
+    - area: live-evidence-workspace
+      identity_load: high
+      reason: "Its alignment and causal trace define the learned product behavior"
+    - area: source-configuration
+      identity_load: medium
+      reason: "It must preserve operational density but may use familiar form controls"
+    - area: date-picker
+      identity_load: conventional
+      reason: "A familiar accessible utility is more valuable than custom expression"
+
+exceptions:
+  - area: live-evidence-workspace
+    rule_broken: "standard page inset"
+    reason: "Continuous edge-to-edge alignment keeps time and status rails comparable"
+    classification: signature_asymmetry
+    status: proposed
+    authority: machine_proposed
+
+operator_decisions:
+  - id: destructive-command-mechanism
+    question: "Should irreversible commands use typed confirmation or a guarded two-step control?"
+    status: pending
+    options:
+      - id: typed-confirmation
+        label: "Typed command phrase"
+        tradeoff: "Strong scope acknowledgment but slower for trained operators"
+      - id: guarded-two-step
+        label: "Guarded two-step control"
+        tradeoff: "Faster repeated use but depends on precise scope presentation"
+    machine_recommendation:
+      source: machine
+      option_id: guarded-two-step
+      reason: "The proposed posture favors instrument coupling, provided the affected scope remains persistent."
+      confidence: medium
+    operator_choice: null
+    decided_by: null

@@ -1,0 +1,806 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://knowledgeco.github.io/skills/schemas/execution-envelope.schema.json",
+  "title": "Airworthiness execution envelope and delegated child contract",
+  "description": "Validates version 1 execution-envelope source files and delegated child contracts. Semantic resolution must additionally enforce profile expansion, monotonic zone merging, and inheritance rules.",
+  "x-knowledgeco-profile-defaults": {
+    "explore": {
+      "autonomy": {
+        "execution": "high",
+        "commits": "prohibited",
+        "publication": "prohibited",
+        "stop_at": "checkpoint"
+      },
+      "fidelity": {
+        "product_behavior": "experimental",
+        "public_api": "approval_required",
+        "data_schema": "experimental",
+        "architecture": "experimental",
+        "implementation": "experimental",
+        "visual_design": "interpretive",
+        "operator_language": "preserve",
+        "compatibility": "adaptive",
+        "performance": "adaptive",
+        "process": "bounded",
+        "product_workflow": "interpretive"
+      },
+      "granularity": {
+        "planning": "question_to_experiment",
+        "execution_batch": "one_experiment",
+        "diff_scope": "isolated_spike",
+        "commit_unit": "none",
+        "checkpoint": "each_batch",
+        "verification_resolution": "smoke",
+        "operator_update": "each_checkpoint",
+        "subagent_task": "one_experiment"
+      },
+      "deviation": {
+        "adjacent_refactors": "prohibited",
+        "new_dependencies": "approval_required",
+        "scope_expansion": "bounded",
+        "requirement_reinterpretation": "bounded",
+        "destructive_changes": "prohibited",
+        "data_loss": "prohibited"
+      },
+      "evidence": {
+        "normal_change": "executed",
+        "bug_fix": "targeted_test",
+        "architecture_change": "static_review",
+        "security_change": "independent_review",
+        "migration": "forward_and_rollback_rehearsal",
+        "release": "cross_instrument_preflight"
+      },
+      "escalate_on": [
+        "destructive_migration",
+        "fidelity_conflict",
+        "irreversible_external_action",
+        "public_api_change",
+        "security_boundary_change"
+      ]
+    },
+    "prototype": {
+      "autonomy": {
+        "execution": "high",
+        "commits": "allowed",
+        "publication": "prohibited",
+        "stop_at": "escalation"
+      },
+      "fidelity": {
+        "product_behavior": "bounded",
+        "public_api": "bounded",
+        "data_schema": "adaptive",
+        "architecture": "adaptive",
+        "implementation": "adaptive",
+        "visual_design": "bounded_interpretation",
+        "operator_language": "preserve",
+        "compatibility": "bounded",
+        "performance": "bounded",
+        "process": "bounded",
+        "product_workflow": "bounded"
+      },
+      "granularity": {
+        "planning": "feature_to_acceptance_criterion",
+        "execution_batch": "one_acceptance_criterion",
+        "diff_scope": "component",
+        "commit_unit": "independently_reversible",
+        "checkpoint": "each_batch",
+        "verification_resolution": "targeted",
+        "operator_update": "material_change_only",
+        "subagent_task": "one_acceptance_criterion"
+      },
+      "deviation": {
+        "adjacent_refactors": "local_only",
+        "new_dependencies": "approval_required",
+        "scope_expansion": "approval_required",
+        "requirement_reinterpretation": "bounded",
+        "destructive_changes": "approval_required",
+        "data_loss": "prohibited"
+      },
+      "evidence": {
+        "normal_change": "executed",
+        "bug_fix": "failing_test_then_passing_test",
+        "architecture_change": "adr_and_tests",
+        "security_change": "independent_review",
+        "migration": "forward_and_rollback_rehearsal",
+        "release": "cross_instrument_preflight"
+      },
+      "escalate_on": [
+        "acceptance_criterion_failure",
+        "destructive_migration",
+        "fidelity_conflict",
+        "irreversible_external_action",
+        "new_dependency",
+        "public_api_change",
+        "scope_expansion",
+        "security_boundary_change"
+      ]
+    },
+    "production": {
+      "autonomy": {
+        "execution": "high",
+        "commits": "allowed",
+        "publication": "prohibited",
+        "stop_at": "escalation"
+      },
+      "fidelity": {
+        "product_behavior": "exact",
+        "public_api": "exact",
+        "data_schema": "approval_required",
+        "architecture": "preserve_unless_blocked",
+        "implementation": "adaptive",
+        "visual_design": "bounded_interpretation",
+        "operator_language": "preserve",
+        "compatibility": "exact",
+        "performance": "bounded",
+        "process": "preserve",
+        "product_workflow": "exact"
+      },
+      "granularity": {
+        "planning": "feature_to_acceptance_criterion",
+        "execution_batch": "one_acceptance_criterion",
+        "diff_scope": "component",
+        "commit_unit": "independently_reversible",
+        "checkpoint": "milestone",
+        "verification_resolution": "per_batch",
+        "operator_update": "material_change_only",
+        "subagent_task": "one_acceptance_criterion"
+      },
+      "deviation": {
+        "adjacent_refactors": "local_only",
+        "new_dependencies": "approval_required",
+        "scope_expansion": "prohibited",
+        "requirement_reinterpretation": "prohibited",
+        "destructive_changes": "approval_required",
+        "data_loss": "prohibited"
+      },
+      "evidence": {
+        "normal_change": "executed",
+        "bug_fix": "failing_test_then_passing_test",
+        "architecture_change": "independent_review",
+        "security_change": "independent_review",
+        "migration": "forward_and_rollback_rehearsal",
+        "release": "cross_instrument_preflight"
+      },
+      "escalate_on": [
+        "acceptance_criterion_failure",
+        "destructive_migration",
+        "fidelity_conflict",
+        "irreversible_external_action",
+        "public_api_change",
+        "security_boundary_change"
+      ]
+    },
+    "surgical": {
+      "autonomy": {
+        "execution": "medium",
+        "commits": "allowed",
+        "publication": "prohibited",
+        "stop_at": "escalation"
+      },
+      "fidelity": {
+        "product_behavior": "exact",
+        "public_api": "locked",
+        "data_schema": "locked",
+        "architecture": "preserve",
+        "implementation": "bounded",
+        "visual_design": "preserve",
+        "operator_language": "preserve",
+        "compatibility": "exact",
+        "performance": "preserve",
+        "process": "exact",
+        "product_workflow": "exact"
+      },
+      "granularity": {
+        "planning": "acceptance_criterion_to_symbol",
+        "execution_batch": "one_symbol",
+        "diff_scope": "one_symbol",
+        "commit_unit": "independently_reversible",
+        "checkpoint": "each_batch",
+        "verification_resolution": "targeted",
+        "operator_update": "material_change_only",
+        "subagent_task": "one_symbol"
+      },
+      "deviation": {
+        "adjacent_refactors": "prohibited",
+        "new_dependencies": "prohibited",
+        "scope_expansion": "prohibited",
+        "requirement_reinterpretation": "prohibited",
+        "destructive_changes": "prohibited",
+        "data_loss": "prohibited"
+      },
+      "evidence": {
+        "normal_change": "targeted_test",
+        "bug_fix": "failing_test_then_passing_test",
+        "architecture_change": "independent_review",
+        "security_change": "independent_review",
+        "migration": "forward_and_rollback_rehearsal",
+        "release": "cross_instrument_preflight"
+      },
+      "escalate_on": [
+        "acceptance_criterion_failure",
+        "data_loss_risk",
+        "destructive_migration",
+        "fidelity_conflict",
+        "irreversible_external_action",
+        "new_dependency",
+        "public_api_change",
+        "scope_expansion",
+        "security_boundary_change"
+      ]
+    },
+    "migration": {
+      "autonomy": {
+        "execution": "approval_required",
+        "commits": "allowed",
+        "publication": "prohibited",
+        "stop_at": "operator_review"
+      },
+      "fidelity": {
+        "product_behavior": "exact",
+        "public_api": "exact",
+        "data_schema": "locked",
+        "architecture": "preserve_unless_blocked",
+        "implementation": "bounded",
+        "visual_design": "preserve",
+        "operator_language": "preserve",
+        "compatibility": "exact",
+        "performance": "bounded",
+        "process": "exact",
+        "product_workflow": "exact"
+      },
+      "granularity": {
+        "planning": "migration_to_reversible_step",
+        "execution_batch": "one_migration_step",
+        "diff_scope": "migration_scope",
+        "commit_unit": "one_migration_step",
+        "checkpoint": "each_batch",
+        "verification_resolution": "full_suite",
+        "operator_update": "each_checkpoint",
+        "subagent_task": "one_migration_step"
+      },
+      "deviation": {
+        "adjacent_refactors": "prohibited",
+        "new_dependencies": "approval_required",
+        "scope_expansion": "prohibited",
+        "requirement_reinterpretation": "prohibited",
+        "destructive_changes": "approval_required",
+        "data_loss": "prohibited"
+      },
+      "evidence": {
+        "normal_change": "executed",
+        "bug_fix": "failing_test_then_passing_test",
+        "architecture_change": "independent_review",
+        "security_change": "independent_review",
+        "migration": "forward_and_rollback_rehearsal",
+        "release": "cross_instrument_preflight"
+      },
+      "escalate_on": [
+        "acceptance_criterion_failure",
+        "data_loss_risk",
+        "destructive_migration",
+        "fidelity_conflict",
+        "irreversible_external_action",
+        "public_api_change",
+        "rollback_failure",
+        "security_boundary_change"
+      ]
+    },
+    "release": {
+      "autonomy": {
+        "execution": "low",
+        "commits": "prohibited",
+        "publication": "prohibited",
+        "stop_at": "operator_review"
+      },
+      "fidelity": {
+        "product_behavior": "exact",
+        "public_api": "locked",
+        "data_schema": "locked",
+        "architecture": "preserve",
+        "implementation": "preserve",
+        "visual_design": "exact",
+        "operator_language": "exact",
+        "compatibility": "exact",
+        "performance": "exact",
+        "process": "locked",
+        "product_workflow": "exact"
+      },
+      "granularity": {
+        "planning": "release_to_gate",
+        "execution_batch": "one_release_gate",
+        "diff_scope": "release_scope",
+        "commit_unit": "one_release_gate",
+        "checkpoint": "each_batch",
+        "verification_resolution": "cross_instrument",
+        "operator_update": "each_checkpoint",
+        "subagent_task": "one_release_gate"
+      },
+      "deviation": {
+        "adjacent_refactors": "prohibited",
+        "new_dependencies": "prohibited",
+        "scope_expansion": "prohibited",
+        "requirement_reinterpretation": "prohibited",
+        "destructive_changes": "prohibited",
+        "data_loss": "prohibited"
+      },
+      "evidence": {
+        "normal_change": "full_suite",
+        "bug_fix": "failing_test_then_passing_test",
+        "architecture_change": "independent_review",
+        "security_change": "independent_review",
+        "migration": "forward_and_rollback_rehearsal",
+        "release": "cross_instrument_preflight"
+      },
+      "escalate_on": [
+        "artifact_mismatch",
+        "evidence_failure",
+        "fidelity_conflict",
+        "irreversible_external_action",
+        "security_boundary_change",
+        "ship_decision_required"
+      ]
+    }
+  },
+  "x-knowledgeco-strictness": {
+    "ordered_low_to_high": {
+      "autonomy.execution": [["high"], ["medium"], ["low"], ["plan_only"], ["approval_required"], ["prohibited"]],
+      "autonomy.commits": [["allowed"], ["approval_required"], ["prohibited"]],
+      "autonomy.publication": [["allowed"], ["approval_required"], ["prohibited"]],
+      "fidelity.*": [["experimental"], ["interpretive"], ["adaptive"], ["bounded", "bounded_interpretation"], ["preserve"], ["preserve_unless_blocked"], ["exact"], ["locked", "unchanged"], ["approval_required"]],
+      "deviation.*": [["allowed"], ["bounded", "local_only"], ["approval_required"], ["prohibited"]],
+      "granularity.planning": [["milestone_to_feature"], ["feature_to_acceptance_criterion"], ["acceptance_criterion_to_symbol"], ["one_symbol"]],
+      "granularity.execution_batch": [["milestone"], ["one_feature"], ["one_acceptance_criterion"], ["one_file"], ["one_symbol"]],
+      "granularity.diff_scope": [["repository"], ["subsystem"], ["component"], ["local_only"], ["one_file"], ["one_symbol"]],
+      "granularity.commit_unit": [["milestone"], ["independently_reversible"], ["one_acceptance_criterion"], ["one_file"], ["one_symbol"]],
+      "granularity.checkpoint": [["milestone"], ["each_commit"], ["each_batch"], ["each_file"]],
+      "granularity.verification_resolution": [["static_review"], ["smoke"], ["targeted"], ["per_batch"], ["full_suite"], ["cross_instrument"]],
+      "granularity.operator_update": [["final_only"], ["material_change_only"], ["each_checkpoint"], ["each_batch"], ["each_file"]],
+      "granularity.subagent_task": [["one_subsystem"], ["one_feature"], ["one_acceptance_criterion"], ["one_file"], ["one_symbol"]]
+    },
+    "set_union": ["evidence.*", "escalate_on"],
+    "set_union_order": "stable first-seen order: profile/root, matching zones in declaration order, inherited constraints",
+    "conflict_only": ["autonomy.stop_at", "unordered built-in values", "unequal x-* values without a local ordering"],
+    "equivalent_rank_tiebreak": "lexicographically smaller value",
+    "custom_value_prefix": "x-"
+  },
+  "oneOf": [
+    {"$ref": "#/$defs/executionEnvelope"},
+    {"$ref": "#/$defs/delegatedChildContract"}
+  ],
+  "$defs": {
+    "extensionValue": {
+      "type": "string",
+      "pattern": "^x-[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "description": "A locally documented extension value. Unequal custom values are unordered unless local authority defines an order."
+    },
+    "profile": {
+      "anyOf": [
+        {"enum": ["explore", "prototype", "production", "surgical", "migration", "release"]},
+        {"$ref": "#/$defs/extensionValue"}
+      ]
+    },
+    "authority": {
+      "type": "object",
+      "description": "Identifies the source of an envelope and prevents a machine proposal from appearing active.",
+      "required": ["origin", "status"],
+      "properties": {
+        "origin": {
+          "anyOf": [
+            {"enum": ["repository", "operator", "machine", "parent"]},
+            {"$ref": "#/$defs/extensionValue"}
+          ]
+        },
+        "status": {"enum": ["active", "pending_operator"]}
+      },
+      "patternProperties": {"^x-[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$": {}},
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {"properties": {"origin": {"const": "machine"}}, "required": ["origin"]},
+          "then": {"properties": {"status": {"const": "pending_operator"}}}
+        }
+      ]
+    },
+    "childAuthority": {
+      "type": "object",
+      "required": ["origin", "status"],
+      "properties": {
+        "origin": {"const": "parent"},
+        "status": {"const": "active"}
+      },
+      "patternProperties": {"^x-[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$": {}},
+      "additionalProperties": false
+    },
+    "autonomyExecution": {
+      "anyOf": [
+        {"enum": ["high", "medium", "low", "plan_only", "approval_required", "prohibited"]},
+        {"$ref": "#/$defs/extensionValue"}
+      ]
+    },
+    "permission": {
+      "anyOf": [
+        {"enum": ["allowed", "approval_required", "prohibited"]},
+        {"$ref": "#/$defs/extensionValue"}
+      ]
+    },
+    "stopBoundary": {
+      "anyOf": [
+        {"enum": ["completion", "milestone", "checkpoint", "operator_review", "escalation"]},
+        {"$ref": "#/$defs/extensionValue"}
+      ]
+    },
+    "autonomy": {
+      "type": "object",
+      "minProperties": 1,
+      "properties": {
+        "execution": {"$ref": "#/$defs/autonomyExecution"},
+        "commits": {"$ref": "#/$defs/permission"},
+        "publication": {"$ref": "#/$defs/permission"},
+        "stop_at": {"$ref": "#/$defs/stopBoundary"}
+      },
+      "patternProperties": {"^x-[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$": {"$ref": "#/$defs/constraintScalar"}},
+      "additionalProperties": false
+    },
+    "fidelityValue": {
+      "anyOf": [
+        {"enum": ["experimental", "interpretive", "adaptive", "bounded", "bounded_interpretation", "preserve", "preserve_unless_blocked", "exact", "locked", "unchanged", "approval_required"]},
+        {"$ref": "#/$defs/extensionValue"}
+      ]
+    },
+    "fidelity": {
+      "type": "object",
+      "minProperties": 1,
+      "properties": {
+        "product_behavior": {"$ref": "#/$defs/fidelityValue"},
+        "public_api": {"$ref": "#/$defs/fidelityValue"},
+        "data_schema": {"$ref": "#/$defs/fidelityValue"},
+        "architecture": {"$ref": "#/$defs/fidelityValue"},
+        "implementation": {"$ref": "#/$defs/fidelityValue"},
+        "visual_design": {"$ref": "#/$defs/fidelityValue"},
+        "operator_language": {"$ref": "#/$defs/fidelityValue"},
+        "compatibility": {"$ref": "#/$defs/fidelityValue"},
+        "performance": {"$ref": "#/$defs/fidelityValue"},
+        "process": {"$ref": "#/$defs/fidelityValue"},
+        "product_workflow": {"$ref": "#/$defs/fidelityValue"}
+      },
+      "patternProperties": {"^x-[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$": {"$ref": "#/$defs/fidelityValue"}},
+      "additionalProperties": false
+    },
+    "granularityValue": {
+      "anyOf": [
+        {
+          "enum": [
+            "question_to_experiment", "milestone_to_feature", "feature_to_acceptance_criterion", "acceptance_criterion_to_symbol", "migration_to_reversible_step", "release_to_gate", "one_symbol",
+            "milestone", "one_feature", "one_acceptance_criterion", "one_file", "one_experiment", "one_migration_step", "one_release_gate",
+            "repository", "subsystem", "component", "local_only", "isolated_spike", "migration_scope", "release_scope",
+            "none", "independently_reversible", "each_commit", "each_batch", "each_file", "static_review", "smoke", "targeted", "per_batch", "full_suite", "cross_instrument", "final_only", "material_change_only", "each_checkpoint", "one_subsystem"
+          ]
+        },
+        {"$ref": "#/$defs/extensionValue"}
+      ]
+    },
+    "granularity": {
+      "type": "object",
+      "minProperties": 1,
+      "properties": {
+        "planning": {"$ref": "#/$defs/granularityValue"},
+        "execution_batch": {"$ref": "#/$defs/granularityValue"},
+        "diff_scope": {"$ref": "#/$defs/granularityValue"},
+        "commit_unit": {"$ref": "#/$defs/granularityValue"},
+        "checkpoint": {"$ref": "#/$defs/granularityValue"},
+        "verification_resolution": {"$ref": "#/$defs/granularityValue"},
+        "operator_update": {"$ref": "#/$defs/granularityValue"},
+        "subagent_task": {"$ref": "#/$defs/granularityValue"}
+      },
+      "patternProperties": {"^x-[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$": {"$ref": "#/$defs/granularityValue"}},
+      "additionalProperties": false
+    },
+    "deviationValue": {
+      "anyOf": [
+        {"enum": ["allowed", "bounded", "local_only", "approval_required", "prohibited"]},
+        {"$ref": "#/$defs/extensionValue"}
+      ]
+    },
+    "deviation": {
+      "type": "object",
+      "minProperties": 1,
+      "properties": {
+        "adjacent_refactors": {"$ref": "#/$defs/deviationValue"},
+        "new_dependencies": {"$ref": "#/$defs/deviationValue"},
+        "scope_expansion": {"$ref": "#/$defs/deviationValue"},
+        "requirement_reinterpretation": {"$ref": "#/$defs/deviationValue"},
+        "destructive_changes": {"$ref": "#/$defs/deviationValue"},
+        "data_loss": {"$ref": "#/$defs/deviationValue"}
+      },
+      "patternProperties": {"^x-[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$": {"$ref": "#/$defs/deviationValue"}},
+      "additionalProperties": false
+    },
+    "evidenceToken": {
+      "anyOf": [
+        {"enum": ["proposed", "static_review", "executed", "smoke", "targeted_test", "failing_test_then_passing_test", "full_suite", "independent_review", "adr_and_tests", "forward_and_rollback_rehearsal", "artifact_checksums", "cross_instrument_preflight"]},
+        {"$ref": "#/$defs/extensionValue"}
+      ]
+    },
+    "evidenceRequirement": {
+      "oneOf": [
+        {"$ref": "#/$defs/evidenceToken"},
+        {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {"$ref": "#/$defs/evidenceToken"}
+        }
+      ]
+    },
+    "evidence": {
+      "type": "object",
+      "minProperties": 1,
+      "properties": {
+        "normal_change": {"$ref": "#/$defs/evidenceRequirement"},
+        "bug_fix": {"$ref": "#/$defs/evidenceRequirement"},
+        "architecture_change": {"$ref": "#/$defs/evidenceRequirement"},
+        "security_change": {"$ref": "#/$defs/evidenceRequirement"},
+        "migration": {"$ref": "#/$defs/evidenceRequirement"},
+        "release": {"$ref": "#/$defs/evidenceRequirement"}
+      },
+      "patternProperties": {"^x-[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$": {"$ref": "#/$defs/evidenceRequirement"}},
+      "additionalProperties": false
+    },
+    "escalationEvent": {
+      "anyOf": [
+        {"enum": ["public_api_change", "destructive_migration", "security_boundary_change", "irreversible_external_action", "fidelity_conflict", "acceptance_criterion_failure", "new_dependency", "scope_expansion", "data_loss_risk", "rollback_failure", "evidence_failure", "artifact_mismatch", "ship_decision_required"]},
+        {"$ref": "#/$defs/extensionValue"}
+      ]
+    },
+    "escalateOn": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {"$ref": "#/$defs/escalationEvent"}
+    },
+    "patternOrList": {
+      "oneOf": [
+        {"type": "string", "minLength": 1},
+        {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {"type": "string", "minLength": 1}
+        }
+      ]
+    },
+    "zoneMatchObject": {
+      "type": "object",
+      "minProperties": 1,
+      "properties": {
+        "path": {"$ref": "#/$defs/patternOrList"},
+        "component": {"$ref": "#/$defs/patternOrList"},
+        "workflow": {"$ref": "#/$defs/patternOrList"},
+        "domain": {"$ref": "#/$defs/patternOrList"}
+      },
+      "patternProperties": {"^x-[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$": {"$ref": "#/$defs/patternOrList"}},
+      "additionalProperties": false
+    },
+    "zone": {
+      "type": "object",
+      "required": ["match"],
+      "properties": {
+        "name": {"type": "string", "minLength": 1},
+        "match": {
+          "oneOf": [
+            {"type": "string", "minLength": 1},
+            {"$ref": "#/$defs/zoneMatchObject"}
+          ]
+        },
+        "autonomy": {"$ref": "#/$defs/autonomy"},
+        "fidelity": {"$ref": "#/$defs/fidelity"},
+        "granularity": {"$ref": "#/$defs/granularity"},
+        "deviation": {"$ref": "#/$defs/deviation"},
+        "evidence": {"$ref": "#/$defs/evidence"},
+        "escalate_on": {"$ref": "#/$defs/escalateOn"}
+      },
+      "patternProperties": {"^x-[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$": {}},
+      "additionalProperties": false,
+      "anyOf": [
+        {"required": ["autonomy"]},
+        {"required": ["fidelity"]},
+        {"required": ["granularity"]},
+        {"required": ["deviation"]},
+        {"required": ["evidence"]},
+        {"required": ["escalate_on"]},
+        {"not": {"propertyNames": {"pattern": "^(?:name|match)$"}}}
+      ]
+    },
+    "pendingOperatorDecision": {
+      "type": "object",
+      "required": ["source", "status", "decision", "requested_for"],
+      "properties": {
+        "source": {"const": "operator"},
+        "status": {"const": "pending"},
+        "decision": {"type": "null"},
+        "requested_for": {"type": "string", "minLength": 1}
+      },
+      "patternProperties": {"^x-[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$": {}},
+      "additionalProperties": false
+    },
+    "decidedOperatorDecision": {
+      "type": "object",
+      "required": ["source", "status", "decision", "requested_for"],
+      "properties": {
+        "source": {"const": "operator"},
+        "status": {"const": "operator_decided"},
+        "decision": {"type": "string", "minLength": 1},
+        "requested_for": {"type": "string", "minLength": 1}
+      },
+      "patternProperties": {"^x-[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$": {}},
+      "additionalProperties": false
+    },
+    "operatorDecision": {
+      "oneOf": [
+        {"$ref": "#/$defs/pendingOperatorDecision"},
+        {"$ref": "#/$defs/decidedOperatorDecision"}
+      ]
+    },
+    "operatorDecisions": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {"pattern": "^[a-z][a-z0-9_]*$"},
+      "additionalProperties": {"$ref": "#/$defs/operatorDecision"}
+    },
+    "machineProposal": {
+      "type": "object",
+      "required": ["source", "status", "field", "proposed_value", "rationale"],
+      "properties": {
+        "source": {"const": "machine"},
+        "status": {"const": "proposed"},
+        "field": {"type": "string", "pattern": "^[a-z][a-z0-9_]*(?:\\.[a-z][a-z0-9_]*)*$"},
+        "proposed_value": {},
+        "rationale": {"type": "string", "minLength": 1}
+      },
+      "patternProperties": {"^x-[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$": {}},
+      "additionalProperties": false
+    },
+    "machineProposals": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"$ref": "#/$defs/machineProposal"}
+    },
+    "executionEnvelope": {
+      "type": "object",
+      "required": ["kind", "version", "profile", "authority"],
+      "properties": {
+        "kind": {"const": "execution-envelope"},
+        "version": {"const": 1},
+        "profile": {"$ref": "#/$defs/profile"},
+        "authority": {"$ref": "#/$defs/authority"},
+        "autonomy": {"$ref": "#/$defs/autonomy"},
+        "fidelity": {"$ref": "#/$defs/fidelity"},
+        "granularity": {"$ref": "#/$defs/granularity"},
+        "deviation": {"$ref": "#/$defs/deviation"},
+        "evidence": {"$ref": "#/$defs/evidence"},
+        "escalate_on": {"$ref": "#/$defs/escalateOn"},
+        "zones": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"$ref": "#/$defs/zone"}
+        },
+        "operator_decisions": {"$ref": "#/$defs/operatorDecisions"},
+        "machine_proposals": {"$ref": "#/$defs/machineProposals"}
+      },
+      "patternProperties": {"^x-[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$": {}},
+      "additionalProperties": false
+    },
+    "constraintScalar": {
+      "anyOf": [
+        {
+          "enum": [
+            "high", "medium", "low", "plan_only", "allowed", "approval_required", "prohibited", "completion", "milestone", "checkpoint", "operator_review", "escalation",
+            "experimental", "interpretive", "adaptive", "bounded", "bounded_interpretation", "preserve", "preserve_unless_blocked", "exact", "locked", "unchanged", "local_only",
+            "question_to_experiment", "milestone_to_feature", "feature_to_acceptance_criterion", "acceptance_criterion_to_symbol", "migration_to_reversible_step", "release_to_gate", "one_symbol", "one_feature", "one_acceptance_criterion", "one_file", "one_experiment", "one_migration_step", "one_release_gate", "repository", "subsystem", "component", "isolated_spike", "migration_scope", "release_scope", "none", "independently_reversible", "each_commit", "each_batch", "each_file", "static_review", "smoke", "targeted", "per_batch", "full_suite", "cross_instrument", "final_only", "material_change_only", "each_checkpoint", "one_subsystem",
+            "proposed", "executed", "targeted_test", "failing_test_then_passing_test", "independent_review", "adr_and_tests", "forward_and_rollback_rehearsal", "artifact_checksums", "cross_instrument_preflight"
+          ]
+        },
+        {"$ref": "#/$defs/extensionValue"}
+      ]
+    },
+    "constraintValue": {
+      "oneOf": [
+        {"$ref": "#/$defs/constraintScalar"},
+        {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {"$ref": "#/$defs/constraintScalar"}
+        }
+      ]
+    },
+    "constraintMap": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {"pattern": "^(?:[a-z][a-z0-9_]*(?:\\.[a-z][a-z0-9_]*)*|x-[a-z0-9]+(?:-[a-z0-9]+)*)$"},
+      "additionalProperties": {"$ref": "#/$defs/constraintValue"}
+    },
+    "fileLimit": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))\\S+$"
+      },
+      "description": "Repository-root-relative file or path patterns. Free-form scope prose is not valid."
+    },
+    "workLimit": {
+      "type": "object",
+      "required": ["files", "scope", "completion_unit"],
+      "properties": {
+        "files": {"$ref": "#/$defs/fileLimit"},
+        "scope": {"$ref": "#/$defs/granularityValue"},
+        "completion_unit": {"$ref": "#/$defs/granularityValue"}
+      },
+      "patternProperties": {"^x-[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$": {}},
+      "additionalProperties": false
+    },
+    "returnToken": {
+      "anyOf": [
+        {"enum": ["changed_artifacts", "verification_evidence", "deviations", "unresolved_assumptions", "confidence"]},
+        {"$ref": "#/$defs/extensionValue"}
+      ]
+    },
+    "requiredReturn": {
+      "type": "array",
+      "minItems": 5,
+      "uniqueItems": true,
+      "items": {"$ref": "#/$defs/returnToken"},
+      "allOf": [
+        {"contains": {"const": "changed_artifacts"}},
+        {"contains": {"const": "verification_evidence"}},
+        {"contains": {"const": "deviations"}},
+        {"contains": {"const": "unresolved_assumptions"}},
+        {"contains": {"const": "confidence"}}
+      ]
+    },
+    "parentContext": {
+      "type": "object",
+      "properties": {
+        "path": {"type": "string", "minLength": 1},
+        "component": {"type": "string", "minLength": 1},
+        "workflow": {"type": "string", "minLength": 1},
+        "domain": {"type": "string", "minLength": 1}
+      },
+      "additionalProperties": false
+    },
+    "parentEnvelopeRef": {
+      "type": "object",
+      "description": "A local parent envelope plus the exact task context used to resolve its zones.",
+      "required": ["ref", "context"],
+      "properties": {
+        "ref": {"type": "string", "minLength": 1},
+        "context": {"$ref": "#/$defs/parentContext"}
+      },
+      "additionalProperties": false
+    },
+    "delegatedChildContract": {
+      "type": "object",
+      "required": ["kind", "version", "authority", "objective", "parent_envelope", "inherited_nonnegotiables", "local_freedom", "work_limit", "required_return", "escalate_on"],
+      "properties": {
+        "kind": {"const": "delegated-child-contract"},
+        "version": {"const": 1},
+        "authority": {"$ref": "#/$defs/childAuthority"},
+        "objective": {"type": "string", "minLength": 1},
+        "parent_envelope": {"$ref": "#/$defs/parentEnvelopeRef"},
+        "inherited_nonnegotiables": {"$ref": "#/$defs/constraintMap"},
+        "tightened_constraints": {"$ref": "#/$defs/constraintMap"},
+        "local_freedom": {"$ref": "#/$defs/constraintMap"},
+        "work_limit": {"$ref": "#/$defs/workLimit"},
+        "required_return": {"$ref": "#/$defs/requiredReturn"},
+        "escalate_on": {"$ref": "#/$defs/escalateOn"},
+        "operator_decisions": {"$ref": "#/$defs/operatorDecisions"},
+        "machine_proposals": {"$ref": "#/$defs/machineProposals"}
+      },
+      "patternProperties": {"^x-[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$": {}},
+      "additionalProperties": false
+    }
+  }
+}

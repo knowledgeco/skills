@@ -1,0 +1,8 @@
+kind: execution-envelope
+version: 1
+profile: production
+authority:
+  origin: repository
+  status: active
+fidelity:
+  product_behavior: close_enough

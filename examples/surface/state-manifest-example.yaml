@@ -1,0 +1,324 @@
+kind: state-manifest
+version: 1
+
+workflow:
+  id: field-inspection-sync
+  name: Capture and sync a field inspection
+  scope: From opening an assigned site through confirmed server receipt of the inspection.
+  success_condition: The accepted inspection has a server receipt and its local draft remains traceable.
+
+completion:
+  status: incomplete
+  blocking_state_ids:
+    - sync-conflict
+
+states:
+  - id: no-assigned-sites
+    state: empty
+    custom_state: null
+    applicability: required
+    applicability_reason: A field worker may open the tool before assignments have been delivered.
+    implementation:
+      status: implemented
+      artifacts:
+        - src/assignments/empty-state
+    trigger: The assignment request succeeds with zero sites.
+    user_visible_condition: The tool states that no sites are assigned and shows when assignments were last checked.
+    data:
+      condition: empty
+      preserved:
+        - Last successful assignment check time
+      unavailable:
+        - Site inspection form
+      risk: A valid zero-assignment response must not look like a failed request.
+    actions:
+      available:
+        - id: refresh-assignments
+          label_source: copy.assignments.check_again
+          effect: Request the current assignment list.
+        - id: contact-dispatch
+          label_source: copy.assignments.contact_dispatch
+          effect: Open the documented dispatch contact route.
+      blocked:
+        - id: start-unassigned-inspection
+          explanation: An inspection requires an assigned site identifier.
+          explained_before_attempt: true
+    recovery:
+      kind: user_action
+      actions:
+        - Check assignments again.
+        - Contact dispatch when an assignment is expected.
+      success_condition: At least one assigned site is available or dispatch confirms that none is expected.
+      preserves_input: true
+    evidence:
+      - class: component_story
+        ref: stories/assignments/no-assigned-sites
+        result: passed
+        observed: Empty copy, last-check time, and both available actions render without a fabricated site card.
+    human_verdict:
+      status: pending
+      question: Does the empty state clearly distinguish no assignment from a connection failure?
+      verdict: null
+      rationale: null
+      recorded_by: null
+    accessibility:
+      focus: Move focus to the empty-state heading after a user-initiated refresh returns zero sites.
+      announcement: Announce that no sites are assigned and include the last-check time once.
+      keyboard: Keep refresh and contact actions in document order.
+      reduced_motion: Do not animate placeholder site rows.
+      non_color_signal: Use explicit text rather than color to identify the empty result.
+      contrast: Apply the product's text, focus, and action contrast requirements.
+    responsive:
+      narrow_screen_transformation: Stack the explanation and actions without changing their order.
+      information_priority: Show no-assignment truth and last-check time before dispatch guidance.
+      recovery_action_location: Keep refresh visible below the explanation; do not move it into overflow.
+      preserved_elements:
+        - No-assignment heading
+        - Last-check time
+        - Refresh action
+        - Dispatch route
+    copy_source:
+      kind: canonical_inventory
+      ref: copy/assignment-states.yaml
+    test_bindings:
+      - kind: component_story
+        ref: stories/assignments/no-assigned-sites
+        covers:
+          - render
+          - accessibility
+          - responsive
+          - copy
+
+  - id: offline-capture
+    state: offline
+    custom_state: null
+    applicability: required
+    applicability_reason: Connectivity is intermittent at inspection sites.
+    implementation:
+      status: implemented
+      artifacts:
+        - src/inspection/offline-queue
+        - src/inspection/local-draft
+    trigger: Connectivity is lost before the server issues a receipt.
+    user_visible_condition: Offline status and the local-save state remain visible throughout inspection.
+    data:
+      condition: current
+      preserved:
+        - Form values
+        - Captured media references
+        - Local inspection identifier
+      unavailable:
+        - Server receipt
+      risk: Unsynced work must not be mistaken for accepted work.
+    actions:
+      available:
+        - id: save-on-device
+          label_source: copy.inspection.save_on_device
+          effect: Persist the inspection to the local queue.
+        - id: continue-capture
+          label_source: copy.inspection.continue_offline
+          effect: Continue editing the local inspection.
+      blocked:
+        - id: claim-submitted
+          explanation: Server acceptance cannot be confirmed while offline.
+          explained_before_attempt: true
+    recovery:
+      kind: automatic
+      actions:
+        - Retry the queued submission when connectivity returns.
+      success_condition: A server receipt is attached to the same local inspection identifier.
+      preserves_input: true
+    evidence:
+      - class: integration_test
+        ref: tests/offline-queue-reconnect
+        result: passed
+        observed: A draft survives process restart and submits once after reconnect without losing media references.
+    human_verdict:
+      status: pending
+      question: Is the distinction between saved on device and submitted unmistakable in field use?
+      verdict: null
+      rationale: null
+      recorded_by: null
+    accessibility:
+      focus: Keep focus on the current form control and expose offline status in the workflow heading.
+      announcement: Announce offline and local-save changes through a polite status region.
+      keyboard: Keep save and continue controls reachable in workflow order.
+      reduced_motion: Replace the syncing animation with a static queued label.
+      non_color_signal: Pair color with text and a status icon.
+      contrast: Apply the product's status text, icon, and focus contrast requirements.
+    responsive:
+      narrow_screen_transformation: Move persistent connectivity and save status into a compact sticky header.
+      information_priority: Show local-save truth before queue metadata.
+      recovery_action_location: Keep retry beside the queue status rather than inside overflow.
+      preserved_elements:
+        - Offline label
+        - Local-save confirmation
+        - Retry action
+    copy_source:
+      kind: canonical_inventory
+      ref: copy/inspection-states.yaml
+    test_bindings:
+      - kind: integration_test
+        ref: tests/offline-queue-reconnect
+        covers:
+          - recovery
+          - data_preservation
+          - accessibility
+          - responsive
+
+  - id: sync-conflict
+    state: conflict
+    custom_state: null
+    applicability: required
+    applicability_reason: Dispatch may revise a site record while an offline inspection is being captured.
+    implementation:
+      status: planned
+      artifacts:
+        - designs/inspection-conflict.yaml
+    trigger: The queued inspection and current server record contain incompatible revisions.
+    user_visible_condition: Both revisions are identified without implying that either has already won.
+    data:
+      condition: partial
+      preserved:
+        - Queued local inspection
+        - Server revision identifier
+      unavailable:
+        - Accepted merged inspection
+      risk: Automatic overwrite could discard field evidence or dispatch corrections.
+    actions:
+      available: []
+      blocked:
+        - id: overwrite-server
+          explanation: Conflict policy has not been approved or implemented.
+          explained_before_attempt: true
+    recovery:
+      kind: pending
+      actions: []
+      success_condition: null
+      preserves_input: unknown
+    evidence:
+      - class: not_run
+        ref: tests/inspection-conflict-resolution
+        result: not_run
+        observed: null
+    human_verdict:
+      status: pending
+      question: Does the proposed conflict comparison make both revisions and their consequences understandable?
+      verdict: null
+      rationale: null
+      recorded_by: null
+    accessibility:
+      focus: Proposed behavior moves focus to the conflict heading while preserving a route back to both revisions.
+      announcement: Proposed behavior announces that synchronization stopped because two revisions conflict.
+      keyboard: Proposed comparison and resolution actions remain keyboard reachable in reading order.
+      reduced_motion: Proposed transition uses no motion required to understand which revisions differ.
+      non_color_signal: Proposed differences use labels and change markers in addition to color.
+      contrast: Proposed conflict markers follow the product's text and meaningful-icon contrast requirements.
+    responsive:
+      narrow_screen_transformation: Proposed side-by-side comparison becomes a labeled sequential comparison.
+      information_priority: Show conflicting fields and preservation status before secondary metadata.
+      recovery_action_location: Keep the future resolution action after both revision summaries.
+      preserved_elements:
+        - Both revision identifiers
+        - Preserved-local-data status
+        - Conflict explanation
+    copy_source:
+      kind: pending
+      ref: null
+    test_bindings:
+      - kind: acceptance_test
+        ref: acceptance/inspection-conflict.md
+        covers:
+          - render
+          - recovery
+          - data_preservation
+          - accessibility
+          - responsive
+          - copy
+
+  - id: server-receipt
+    state: success
+    custom_state: null
+    applicability: required
+    applicability_reason: Server receipt is the workflow's observable success condition.
+    implementation:
+      status: implemented
+      artifacts:
+        - src/inspection/receipt
+    trigger: The server accepts the inspection and returns an immutable receipt identifier.
+    user_visible_condition: Submitted status, receipt identifier, and local-draft disposition are visible together.
+    data:
+      condition: current
+      preserved:
+        - Submitted inspection summary
+        - Receipt identifier
+        - Local inspection identifier
+      unavailable: []
+      risk: A transient success message alone would make later confirmation impossible.
+    actions:
+      available:
+        - id: view-receipt
+          label_source: copy.inspection.view_receipt
+          effect: Open the durable receipt and inspection summary.
+      blocked: []
+    recovery:
+      kind: user_action
+      actions:
+        - Reopen the durable receipt from inspection history.
+      success_condition: The receipt remains reachable after leaving and returning to the workflow.
+      preserves_input: true
+    evidence:
+      - class: acceptance_test
+        ref: acceptance/inspection-receipt
+        result: passed
+        observed: The receipt survives navigation and retains the matching local inspection identifier.
+    human_verdict:
+      status: pending
+      question: Does success feel conclusive without overstating what the server accepted?
+      verdict: null
+      rationale: null
+      recorded_by: null
+    accessibility:
+      focus: Move focus to the receipt heading after user-initiated submission completes.
+      announcement: Announce submission and the receipt identifier once.
+      keyboard: Keep receipt access next in workflow order.
+      reduced_motion: Replace celebratory motion with a stable submitted-state transition.
+      non_color_signal: Pair success color with Submitted text and the receipt identifier.
+      contrast: Apply the product's text, focus, and meaningful-icon contrast requirements.
+    responsive:
+      narrow_screen_transformation: Stack receipt metadata beneath the submitted heading.
+      information_priority: Show receipt identifier and local-draft disposition before secondary metadata.
+      recovery_action_location: Keep View receipt directly below the durable identifier.
+      preserved_elements:
+        - Submitted label
+        - Receipt identifier
+        - Local-draft disposition
+        - View receipt action
+    copy_source:
+      kind: canonical_inventory
+      ref: copy/inspection-states.yaml
+    test_bindings:
+      - kind: acceptance_test
+        ref: acceptance/inspection-receipt
+        covers:
+          - trigger
+          - render
+          - data_preservation
+          - accessibility
+          - responsive
+
+  - id: submitted-undo
+    state: undo_window
+    custom_state: null
+    applicability: not_applicable
+    applicability_reason: Accepted inspections are append-only records; corrections create a linked amendment instead of undoing receipt.
+    implementation:
+      status: not_applicable
+      artifacts:
+        - docs/inspection-record-policy.md
+    human_verdict:
+      status: pending
+      question: Is correction-by-amendment explained clearly enough that the absence of undo is not surprising?
+      verdict: null
+      rationale: null
+      recorded_by: null

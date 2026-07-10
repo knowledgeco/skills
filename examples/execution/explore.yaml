@@ -1,0 +1,59 @@
+kind: execution-envelope
+version: 1
+profile: explore
+authority:
+  origin: repository
+  status: active
+x-purpose: Isolate an uncertain binary-parser strategy without changing the public decoder.
+
+autonomy:
+  execution: high
+  commits: prohibited
+  publication: prohibited
+  stop_at: checkpoint
+
+fidelity:
+  product_behavior: experimental
+  public_api: approval_required
+  data_schema: experimental
+  architecture: experimental
+  implementation: experimental
+  visual_design: interpretive
+  operator_language: preserve
+  compatibility: adaptive
+  performance: adaptive
+  process: bounded
+  product_workflow: interpretive
+
+granularity:
+  planning: question_to_experiment
+  execution_batch: one_experiment
+  diff_scope: isolated_spike
+  commit_unit: none
+  checkpoint: each_batch
+  verification_resolution: smoke
+  operator_update: each_checkpoint
+  subagent_task: one_experiment
+
+deviation:
+  adjacent_refactors: prohibited
+  new_dependencies: approval_required
+  scope_expansion: bounded
+  requirement_reinterpretation: bounded
+  destructive_changes: prohibited
+  data_loss: prohibited
+
+evidence:
+  normal_change: executed
+  bug_fix: targeted_test
+  architecture_change: static_review
+  security_change: independent_review
+  migration: forward_and_rollback_rehearsal
+  release: cross_instrument_preflight
+
+escalate_on:
+  - destructive_migration
+  - fidelity_conflict
+  - irreversible_external_action
+  - public_api_change
+  - security_boundary_change
